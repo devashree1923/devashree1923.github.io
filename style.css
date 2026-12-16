@@ -182,6 +182,17 @@ font-size: 3em;
 color: #fff;
 margin-bottom: 10%;
 }
+#experience h3 {
+color: #0cf;
+font-size: 1.5em;
+margin: 2rem 4% 0.75rem;
+}
+#experience h3 small {
+display: block;
+color: antiquewhite;
+font-size: 0.65em;
+margin-top: 0.35rem;
+}
 #experience .col-12 {
 padding: 0% 4% 0% 4%;
 }
@@ -199,7 +210,7 @@ color: antiquewhite;
 margin-bottom: 3%;
 }
 #contact {
-height: 100;
+height: auto;
 position: relative;
 overflow: hidden;
 background-color: #000;
@@ -207,6 +218,23 @@ z-index: 1;
 background-image: url("https://st3.depositphotos.com/13349494/i/600/depositphotos_159688922-stock-photo-brown-wooden-background.jpg");
 background-position: top right;
 background-repeat: no-repeat;
+background-size: cover;
+padding: 2rem 1rem 3rem;
+color: #fff;
+}
+#contact .container {
+max-width: 760px;
+}
+#contact p {
+font-size: 1.1rem;
+margin: 1.25rem 0;
+}
+#contact a:not(.btn) {
+color: #fff;
+text-decoration: underline;
+}
+#contact a:not(.btn):hover {
+color: #ccf;
 }
 #contact .row.outer {
 margin-bottom: 16%;

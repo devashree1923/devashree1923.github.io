@@ -1,6 +1,6 @@
 // Wait till the DOM is ready.
 $(function () {
-    var roles = [ "Student","Cook","Coder", "VITian"];
+    var roles = [ "Software Developer", "Backend Developer", "AI/ML Enthusiast"];
     var count = 0;
     var $typeSpan = $("#intro .content h2 span").typist({
       text: roles[count]
