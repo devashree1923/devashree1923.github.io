@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101919" />
-    <meta name="description" content="Explore the work, experience, and story of Devashree Pravakar in an interactive Three.js world." />
+    <meta name="description" content="Explore Devashree Pravakar’s software engineering portfolio in a 3D world or a simple scrollable page." />
     <title>Devashree Pravakar — A World of Work</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +14,7 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <main class="world-shell">
+    <main id="worldExperience" class="world-shell">
       <canvas id="world" aria-label="Interactive 3D portfolio world"></canvas>
       <div class="sky-wash" aria-hidden="true"></div>
 
@@ -30,7 +30,7 @@
           <button class="nav-button" data-action="projects-direct"><span>⚔</span> Projects</button>
           <a class="nav-button resume-link" href="https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk" target="_blank" rel="noopener"><span>↗</span> Resume</a>
         </nav>
-        <button class="skip-link" data-action="map">Skip exploration <span>↗</span></button>
+        <button class="skip-link" data-action="simple-view">Skip exploration <span>↗</span></button>
       </header>
 
       <section class="player-hud" aria-label="Exploration status">
@@ -72,6 +72,7 @@
             <button class="button button-primary" id="startButton">Start exploring <span>↗</span></button>
             <a class="button button-quiet" href="https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk" target="_blank" rel="noopener">View resume <span>↗</span></a>
           </div>
+          <button class="simple-mode-link" data-action="simple-view">Prefer to scroll? View the simple portfolio ↓</button>
           <div class="welcome-foot"><span>WASD / ARROWS TO WALK</span><i></i><span>DRAG TO LOOK</span><i></i><span>E TO DISCOVER</span></div>
         </div>
         <div class="welcome-coordinate"><span>WORLD 01</span><span>HOME</span><span>PORTFOLIO · 01</span></div>
@@ -84,6 +85,7 @@
           <p class="eyebrow">THE WORLD IS STILL OPEN</p>
           <h2 id="fallbackTitle">Choose a destination</h2>
           <p>The 3D scene could not start in this browser. Every portfolio section is available below.</p>
+          <button class="button button-primary" data-action="simple-view">Open simple portfolio <span>↗</span></button>
           <div id="fallbackCards" class="fallback-cards"></div>
         </div>
       </section>
@@ -93,8 +95,10 @@
         <div><button data-move="left" aria-label="Move left">←</button><button data-move="back" aria-label="Move back">↓</button><button data-move="right" aria-label="Move right">→</button></div>
       </div>
 
-      <footer class="world-footer"><span>SOFTWARE ENGINEERING PORTFOLIO</span><span class="footer-dot"></span><span>EXPERIENCE · PROJECTS · SKILLS</span><span class="footer-version">© DEVASHREE PRAVAKAR</span></footer>
+      <footer class="world-footer"><span>SOFTWARE ENGINEERING PORTFOLIO</span><span class="footer-dot"></span><span>EXPERIENCE · PROJECTS · SKILLS</span><button class="footer-simple-link" data-action="simple-view">Simple portfolio</button><span class="footer-version">© DEVASHREE PRAVAKAR</span></footer>
     </main>
+
+    <main id="simplePortfolio" class="simple-portfolio" hidden></main>
 
     <div id="mapDialog" class="overlay" hidden>
       <section class="panel map-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">

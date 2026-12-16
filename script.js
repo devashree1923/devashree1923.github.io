@@ -35,6 +35,10 @@
   let travel = null;
   let pointerStart = null;
   let focusReturn = null;
+  let simpleMode = false;
+  let gameInitializing = false;
+  let gameInitialized = false;
+  const originalPageTitle = document.title;
 
   try {
     const stored = JSON.parse(localStorage.getItem("devashree-world-discoveries") || "[]");
@@ -116,6 +120,100 @@
         (project.contributions && project.contributions.length ? '<ul>' + project.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' : "") +
         tagRow(project.technologies) + (links ? '<div class="contact-links">' + links + '</div>' : "") + '</article>';
     }).join("");
+  }
+
+  function simpleExperienceMarkup() {
+    return DATA.experience.map((record) =>
+      '<article class="simple-card"><p class="simple-meta">' + escapeHtml(record.role) + ' · ' + escapeHtml(record.timeline) + '</p>' +
+      '<h3>' + escapeHtml(record.company) + '</h3><p>' + escapeHtml(record.summary) + '</p>' +
+      '<ul>' + record.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' + tagRow(record.technologies) + '</article>'
+    ).join("");
+  }
+
+  function simpleProjectsMarkup() {
+    return DATA.projects.map((project) => {
+      const links = [
+        project.github ? '<a href="' + escapeHtml(project.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "",
+        project.demo ? '<a href="' + escapeHtml(project.demo) + '" target="_blank" rel="noopener">Live demo ↗</a>' : ""
+      ].filter(Boolean).join("");
+      return '<article class="simple-card"><p class="simple-meta">' + escapeHtml(project.category) + '</p>' +
+        '<h3>' + escapeHtml(project.title) + '</h3><p>' + escapeHtml(project.description || "Project summary coming soon.") + '</p>' +
+        (project.problem ? '<p><strong>Focus:</strong> ' + escapeHtml(project.problem) + '</p>' : "") +
+        (project.contributions && project.contributions.length ? '<ul>' + project.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' : "") +
+        tagRow(project.technologies) + (links ? '<div class="simple-card-links">' + links + '</div>' : "") + '</article>';
+    }).join("");
+  }
+
+  function renderSimplePortfolio() {
+    const profile = DATA.profile;
+    const education = DATA.education;
+    byId("simplePortfolio").innerHTML =
+      '<header class="simple-header"><div class="simple-header-inner">' +
+        '<a class="simple-brand" href="#simple-about">' + escapeHtml(profile.name) + '<small>' + escapeHtml(profile.role) + '</small></a>' +
+        '<nav class="simple-nav" aria-label="Portfolio sections">' +
+          '<a href="#simple-about">About</a><a href="#simple-experience">Experience</a><a href="#simple-education">Education</a><a href="#simple-projects">Projects</a>' +
+          '<a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
+          '<a class="simple-resume" href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a>' +
+        '</nav>' +
+        '<button class="simple-world-link" data-action="game-view">Explore 3D world</button>' +
+      '</div></header>' +
+      '<div class="simple-content">' +
+        '<section class="simple-hero" id="simple-about"><p class="simple-eyebrow">SOFTWARE ENGINEER · PORTFOLIO</p>' +
+          '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
+          '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a>' +
+            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">View resume ↗</a></div></section>' +
+        '<section class="simple-section" id="simple-experience"><p class="simple-eyebrow">CAREER</p><h2>Experience</h2>' +
+          '<div class="simple-card-grid">' + simpleExperienceMarkup() + '</div></section>' +
+        '<section class="simple-section" id="simple-education"><p class="simple-eyebrow">BACKGROUND</p><h2>About & education</h2>' +
+          '<div class="simple-education-card"><div><span>Education</span><h3>' + escapeHtml(education.degree) + '</h3>' +
+            '<p>' + escapeHtml(education.institution) + ' · ' + escapeHtml(education.cgpa) + '</p></div>' +
+            '<div><span>Focus</span><h3>' + escapeHtml(education.focus) + '</h3><p>' + education.interests.map(escapeHtml).join(' · ') + '</p></div></div></section>' +
+        '<section class="simple-section" id="simple-projects"><p class="simple-eyebrow">SELECTED WORK</p><h2>Projects</h2>' +
+          '<div class="simple-card-grid">' + simpleProjectsMarkup() + '</div></section>' +
+        '<section class="simple-section" id="simple-skills"><p class="simple-eyebrow">TOOLKIT</p><h2>Skills & achievements</h2>' +
+          '<div class="simple-skill-grid">' + DATA.skills.map((group) => '<article class="simple-skill-card"><h3>' + escapeHtml(group.category) + '</h3>' +
+            '<p>' + group.items.map(escapeHtml).join(' · ') + '</p></article>').join("") + '</div>' +
+          '<div class="simple-achievements">' + DATA.achievements.map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div></section>' +
+        '<section class="simple-section simple-contact" id="simple-contact"><p class="simple-eyebrow">GET IN TOUCH</p><h2>Let’s connect.</h2>' +
+          '<p>' + escapeHtml(profile.email) + '</p><div class="simple-contact-links">' +
+            '<a href="mailto:' + escapeHtml(profile.email) + '">Email</a>' +
+            '<a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+            '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
+            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a></div></section>' +
+        '<footer class="simple-footer">© ' + escapeHtml(profile.name) + ' · Software Engineering Portfolio</footer>' +
+      '</div>';
+  }
+
+  function showSimplePortfolio() {
+    simpleMode = true;
+    renderSimplePortfolio();
+    byId("worldExperience").hidden = true;
+    byId("simplePortfolio").hidden = false;
+    document.documentElement.classList.add("simple-page");
+    document.body.classList.add("simple-page");
+    document.title = profileTitle();
+    history.replaceState(null, "", window.location.pathname + "?view=simple");
+    if (renderer) renderer.setAnimationLoop(null);
+    window.scrollTo(0, 0);
+  }
+
+  function profileTitle() {
+    return DATA.profile.name + " | Portfolio";
+  }
+
+  function showGameWorld() {
+    simpleMode = false;
+    byId("simplePortfolio").hidden = true;
+    byId("worldExperience").hidden = false;
+    document.documentElement.classList.remove("simple-page");
+    document.body.classList.remove("simple-page");
+    document.title = originalPageTitle;
+    history.replaceState(null, "", window.location.pathname);
+    window.scrollTo(0, 0);
+    if (gameInitialized && renderer) {
+      clock.getDelta();
+      renderer.setAnimationLoop(render);
+    } else initialize();
   }
 
   function contentFor(id) {
@@ -299,7 +397,9 @@
     const button = event.target.closest("[data-action]");
     if (!button) return;
     const action = button.dataset.action;
-    if (action === "map") openMap();
+    if (action === "simple-view") showSimplePortfolio();
+    else if (action === "game-view") showGameWorld();
+    else if (action === "map") openMap();
     else if (action === "quests") openQuests();
     else if (action === "inventory") openSkills();
     else if (action === "projects-direct") openContent("projects");
@@ -1142,12 +1242,16 @@
     byId("worldFallback").hidden = false;
     byId("welcome").classList.add("is-dismissed");
     byId("fallbackCards").innerHTML = locations.map((location) => '<button data-action="visit" data-id="' + escapeHtml(location.id) + '"><span>WORLD ' + escapeHtml(location.number) + '</span><strong>' + escapeHtml(location.label) + '</strong></button>').join("");
+    showSimplePortfolio();
   }
 
   async function initialize() {
+    if (gameInitialized || gameInitializing) return;
+    gameInitializing = true;
     try {
       setLoading(8, "Preparing the mountain valley…");
       THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
+      if (simpleMode) return;
       if (!window.WebGLRenderingContext) throw new Error("WebGL is not available in this browser.");
       renderer = new THREE.WebGLRenderer({ canvas: byId("world"), antialias: !compact, alpha: false, powerPreference: "high-performance" });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1192,12 +1296,15 @@
       }, { passive: false });
       byId("world").addEventListener("contextmenu", (event) => event.preventDefault());
       window.addEventListener("resize", resize);
-      renderer.setAnimationLoop(render);
+      gameInitialized = true;
+      renderer.setAnimationLoop(simpleMode ? null : render);
       updateProgress();
       setLoading(100, "The world is ready.");
       setTimeout(() => byId("loading").classList.add("is-ready"), 360);
     } catch (error) {
       buildFallback(error);
+    } finally {
+      gameInitializing = false;
     }
   }
 
@@ -1224,10 +1331,11 @@
 
   document.addEventListener("visibilitychange", () => {
     if (!renderer) return;
-    if (document.hidden) renderer.setAnimationLoop(null);
+    if (document.hidden || simpleMode) renderer.setAnimationLoop(null);
     else { clock.getDelta(); renderer.setAnimationLoop(render); }
   });
 
   updateProgress();
-  initialize();
+  if (new URLSearchParams(window.location.search).get("view") === "simple") showSimplePortfolio();
+  else initialize();
 })();
