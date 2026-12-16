@@ -158,10 +158,11 @@
         '<button class="simple-world-link" data-action="game-view">Explore 3D world</button>' +
       '</div></header>' +
       '<div class="simple-content">' +
-        '<section class="simple-hero" id="simple-about"><p class="simple-eyebrow">SOFTWARE ENGINEER · PORTFOLIO</p>' +
+        '<section class="simple-hero" id="simple-about"><div class="simple-hero-copy"><p class="simple-eyebrow">SOFTWARE ENGINEER · PORTFOLIO</p>' +
           '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
           '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a>' +
-            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">View resume ↗</a></div></section>' +
+            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">View resume ↗</a></div></div>' +
+          '<figure class="simple-hero-art"><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
         '<section class="simple-section" id="simple-experience"><p class="simple-eyebrow">CAREER</p><h2>Experience</h2>' +
           '<div class="simple-card-grid">' + simpleExperienceMarkup() + '</div></section>' +
         '<section class="simple-section" id="simple-education"><p class="simple-eyebrow">BACKGROUND</p><h2>About & education</h2>' +

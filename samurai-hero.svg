@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 640" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Female samurai</title>
+  <desc id="desc">A woman in layered forest-green samurai armor holding a curved katana.</desc>
+  <defs>
+    <radialGradient id="mist" cx="0" cy="0" r="1" gradientTransform="matrix(0 270 -225 0 284 278)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#718b60" stop-opacity=".35"/><stop offset="1" stop-color="#17241d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="104" x2="226" y1="483" y2="308" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d8dfd0"/><stop offset=".42" stop-color="#8f9e8a"/><stop offset="1" stop-color="#edf0df"/>
+    </linearGradient>
+    <linearGradient id="armor" x1="195" x2="357" y1="184" y2="296" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#50684d"/><stop offset=".5" stop-color="#263b2f"/><stop offset="1" stop-color="#18271f"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="206" x2="339" y1="314" y2="513" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#465b43"/><stop offset="1" stop-color="#1c2b22"/>
+    </linearGradient>
+    <filter id="shadow" x="40" y="38" width="454" height="566" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="9"/><feComponentTransfer><feFuncA slope=".4" type="linear"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="281" cy="300" rx="220" ry="270" fill="url(#mist)"/>
+  <ellipse cx="284" cy="574" rx="147" ry="18" fill="#0b140f" fill-opacity=".56"/>
+  <path d="M83 570c31-21 52-22 77-5m219 4c23-23 43-27 66-20" stroke="#9eae82" stroke-opacity=".36" stroke-width="2" stroke-linecap="round"/>
+  <g filter="url(#shadow)" stroke-linejoin="round">
+    <!-- The katana sits behind the figure. -->
+    <path d="m92 502 125-195c3-5 10-6 14-2 4 3 4 9 1 13L110 511l-18-9Z" fill="url(#steel)" stroke="#dce2d2" stroke-width="2"/>
+    <path d="m98 496 120-187" stroke="#f2f0df" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"/>
+    <path d="m211 301 28 18-8 12-29-17 9-13Z" fill="#b7c49f" stroke="#e0dfc4" stroke-width="2"/>
+    <path d="m222 299 53-46" stroke="#392f27" stroke-width="13" stroke-linecap="round"/>
+    <path d="m222 299 53-46" stroke="#b5a783" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="m262 247 17 17" stroke="#d7d0b4" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Hair and tied braid. -->
+    <path d="M237 133c-30 24-33 61-22 91 9 25 5 52-14 73 31-4 51-26 58-54 10 39 41 59 81 55-22-25-23-50-13-79 13-38-3-77-35-94l-55 8Z" fill="#171b17" stroke="#53604a" stroke-width="3"/>
+    <path d="M321 117c39-7 58 8 59 28 1 15-13 22-25 31 17 4 22 18 11 30-8 9-19 13-32 14" stroke="#20251e" stroke-width="14" stroke-linecap="round"/>
+    <path d="m350 148 17 9m-26 22 17 9m-27 16 15 8" stroke="#71805b" stroke-opacity=".8" stroke-width="2"/>
+
+    <!-- Legs and hakama. -->
+    <path d="m221 418-9 106-13 36 45 1 25-119 10 118 49 1-8-151-99 8Z" fill="#202e24" stroke="#647355" stroke-width="3"/>
+    <path d="m205 548 43 1-2 15-52 2c-5 0-7-5-4-9l15-9Zm73 1 41 1 15 9c4 3 2 8-3 8l-52-1-1-17Z" fill="#283329" stroke="#9b9f7d" stroke-width="2"/>
+    <path d="m231 310-35 45 24 108 52-43 23 48 54-119-33-48-85 9Z" fill="url(#cloth)" stroke="#758060" stroke-width="3"/>
+    <path d="m261 319-6 113m23-104 20 100m-74-74 15 54m72-51-21 54" stroke="#b4bd91" stroke-opacity=".38" stroke-width="2"/>
+    <path d="m215 352 37 12m-29 15 31 10m31-27 35 13m-29 13 30 11" stroke="#29372a" stroke-width="5"/>
+    <path d="m235 305 81 0 13 23-93 6-17-14 16-15Z" fill="#9a8155" stroke="#c3aa71" stroke-width="2"/>
+    <path d="m256 307 20 0-7 24-17-1 4-23Z" fill="#27352a" stroke="#d0bd84" stroke-width="2"/>
+
+    <!-- Arms, lamellar shoulder guards, and torso. -->
+    <path d="m208 189-36 14-25 66 29 17 45-45 10-35-23-17Z" fill="#26392d" stroke="#71805c" stroke-width="3"/>
+    <path d="m337 188 35 17 19 61-28 16-41-42-8-34 23-18Z" fill="#26392d" stroke="#71805c" stroke-width="3"/>
+    <path d="m169 212-15 46 15 8 24-43m177-1 13 43-15 8-22-41" stroke="#9cac7b" stroke-opacity=".7" stroke-width="3"/>
+    <path d="m220 176-31 20 16 45 36 11 55-3 39-13 13-42-34-24-94 6Z" fill="url(#armor)" stroke="#8d9870" stroke-width="3"/>
+    <path d="m214 193 31 17-8 37m77-53-30 16 8 35" stroke="#a8ad80" stroke-opacity=".74" stroke-width="2"/>
+    <path d="m239 194 50-3-5 51-43 3-2-51Z" fill="#334936" stroke="#a4a984" stroke-width="2"/>
+    <path d="m246 204 33-2m-32 10 32-2m-31 10 30-2m-30 10 29-2" stroke="#c0b98a" stroke-opacity=".78" stroke-width="2"/>
+    <path d="m191 200-34 6-13 25 19 23 31-19 13-22-16-13Zm153-2 31 9 12 26-19 22-31-19-12-23 19-15Z" fill="#455a41" stroke="#a5ac7d" stroke-width="3"/>
+    <path d="m157 215 33-7m-39 18 39-7m180-10 29 9m-26 4 31 9" stroke="#c0bd91" stroke-opacity=".72" stroke-width="2"/>
+    <path d="m197 234-11 35 25 32 32-6 8-38-31-16-23-7Zm128-1 13 36-24 33-33-5-8-38 29-18 23-8Z" fill="#293d31" stroke="#78855f" stroke-width="3"/>
+    <path d="m201 244 34 14m-38-3 38 14m89-25-32 15m36-4-38 15" stroke="#b0b58a" stroke-opacity=".67" stroke-width="2"/>
+    <path d="m190 268 22 6 4 18-19 10-13-12 6-22Zm139 0-21 7-3 18 19 10 13-13-8-22Z" fill="#bd9d6a" stroke="#e0c38b" stroke-width="2"/>
+
+    <!-- Neck, face, and kabuto. -->
+    <path d="m246 151-1 31 34 1 2-34-35 2Z" fill="#c89c78" stroke="#e4c3a0" stroke-width="2"/>
+    <path d="M232 116c0-23 16-40 39-40 25 0 42 18 40 43l-4 31c-2 21-17 34-38 33-20-1-34-16-35-36l-2-31Z" fill="#d6b394" stroke="#f0d1ae" stroke-width="2"/>
+    <path d="M239 132c8-7 16-8 23-4m25 0c8-5 16-4 22 2" stroke="#483c31" stroke-width="3" stroke-linecap="round"/>
+    <path d="m245 143 13 1m29 0 13 0" stroke="#242a22" stroke-width="3" stroke-linecap="round"/>
+    <path d="m274 141-3 18 8 2" stroke="#aa795e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M253 172c10 6 19 7 30 1" stroke="#8a5b4c" stroke-width="2" stroke-linecap="round"/>
+    <path d="m232 118-12 25-7-31c-3-29 19-53 55-57 38-4 62 13 66 42l-6 29-14-14-10-28-23 18-41 3-8 13Z" fill="#252c24" stroke="#98a078" stroke-width="3"/>
+    <path d="M219 111c17 1 31-3 46-15 15 12 33 15 53 11" stroke="#c4b981" stroke-width="4" stroke-linecap="round"/>
+    <path d="M265 58c-4-14 4-25 19-30 1 17 10 23 24 28-10 4-26 5-43 2Z" fill="#b9a86d" stroke="#e1d49a" stroke-width="2"/>
+    <path d="m284 45 3 12m-10-7 13 3" stroke="#f0e6bc" stroke-width="2" stroke-linecap="round"/>
+    <path d="m229 126 8 28m72-29-5 30" stroke="#526044" stroke-width="4"/>
+
+    <!-- Gauntleted hand on the sword hilt. -->
+    <path d="m220 294 18 10-9 17-19-9 10-18Z" fill="#d0aa87" stroke="#f0d0ac" stroke-width="2"/>
+    <path d="m218 300 14 7m-17-1 12 7" stroke="#674d3c" stroke-width="2"/>
+  </g>
+  <path d="M133 583h297" stroke="#a8ba8c" stroke-opacity=".22"/>
+</svg>

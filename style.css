@@ -299,3 +299,68 @@ body.simple-page { min-height: 100vh; background: #f4f6f1; color: #25322b; }
   .simple-card-grid, .simple-education-card, .simple-skill-grid { grid-template-columns: 1fr; }
   .simple-card, .simple-education-card > div { padding: 19px; }
 }
+
+/* The scrollable portfolio shares the forest green palette of the 3D world. */
+.simple-portfolio {
+  --simple-bg: #111c17;
+  --simple-surface: #18251d;
+  --simple-surface-raised: #1d2d22;
+  --simple-line: rgba(205, 220, 188, .16);
+  --simple-text: #edf0e4;
+  --simple-muted: #b3bdae;
+  --simple-sage: #b8c99a;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 76% 8%, rgba(66, 96, 62, .24), transparent 34%), var(--simple-bg);
+  color: var(--simple-text);
+}
+html.simple-page { color-scheme: dark; background: #111c17; }
+body.simple-page { background: #111c17; color: #edf0e4; }
+.simple-header { border-color: var(--simple-line); background: rgba(17, 28, 23, .94); }
+.simple-brand { color: var(--simple-text); }
+.simple-brand small { color: #a5b39b; }
+.simple-nav a, .simple-world-link { color: #c6cdbd; }
+.simple-nav a:hover, .simple-nav .simple-resume { color: var(--simple-sage); }
+.simple-world-link { border-color: rgba(184, 201, 154, .35); }
+.simple-world-link:hover { border-color: var(--simple-sage); background: rgba(184, 201, 154, .09); }
+.simple-content { position: relative; }
+.simple-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 54px);
+  min-height: 590px;
+  padding: clamp(60px, 8vw, 102px) 0 76px;
+  border-color: var(--simple-line);
+}
+.simple-hero-copy { position: relative; z-index: 1; }
+.simple-eyebrow { color: var(--simple-sage); }
+.simple-hero h1 { color: var(--simple-text); }
+.simple-lead { color: var(--simple-muted); }
+.simple-hero-art { width: 100%; max-width: 410px; justify-self: end; margin: 0; }
+.simple-hero-art img { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 22px 36px rgba(0, 0, 0, .22)); }
+.simple-hero-links a, .simple-contact-links a { border-color: rgba(184, 201, 154, .32); color: #d5ddcb; }
+.simple-hero-links a:first-child { border-color: #657c54; background: #526b47; color: #f4f2e7; }
+.simple-hero-links a:hover, .simple-contact-links a:hover { border-color: var(--simple-sage); color: var(--simple-sage); }
+.simple-hero-links a:first-child:hover { background: #637e52; color: #fff; }
+.simple-section { border-color: var(--simple-line); }
+.simple-section > h2 { color: var(--simple-text); }
+.simple-card { border-color: var(--simple-line); background: linear-gradient(145deg, rgba(31, 46, 35, .96), rgba(22, 34, 27, .96)); box-shadow: 0 12px 34px rgba(0, 0, 0, .13); }
+.simple-meta { color: var(--simple-sage) !important; }
+.simple-card h3, .simple-education-card h3, .simple-skill-card h3 { color: #e6ebdc; }
+.simple-card p, .simple-education-card p, .simple-skill-card p { color: #b9c2b4; }
+.simple-card ul { color: #c5cdbf; }
+.simple-card li::marker { color: #afc48d; }
+.simple-portfolio .tag-row { margin-top: 16px; }
+.simple-portfolio .tag { border-color: rgba(184, 201, 154, .22); background: rgba(184, 201, 154, .055); color: #c8d4b5; }
+.simple-card-links a { color: #c2d39e; }
+.simple-education-card > div { border-color: #83986b; background: var(--simple-surface); }
+.simple-education-card span { color: var(--simple-sage); }
+.simple-skill-card { border-color: var(--simple-line); background: var(--simple-surface); }
+.simple-achievements span { border-color: rgba(184, 201, 154, .26); color: #c7d5ae; }
+.simple-contact > p:not(.simple-eyebrow) { color: var(--simple-muted); }
+.simple-footer { color: #879486; }
+
+@media (max-width: 640px) {
+  .simple-hero { grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; padding: 62px 0 36px; }
+  .simple-hero-art { width: min(76%, 320px); margin: -4px auto -28px; justify-self: center; }
+}
