@@ -14,6 +14,12 @@
   let renderer;
   let scene;
   let camera;
+  let heroRenderer;
+  let heroScene;
+  let heroCamera;
+  let heroPlayer;
+  let heroResizeObserver;
+  let heroInitializing = false;
   let player;
   let samuraiSword;
   let slashSequence = null;
@@ -162,7 +168,7 @@
           '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
           '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a>' +
             '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">View resume ↗</a></div></div>' +
-          '<figure class="simple-hero-art"><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
+          '<figure class="simple-hero-art"><canvas id="simpleSamuraiCanvas" role="img" aria-label="Three-dimensional model of the female samurai from the portfolio world"></canvas><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
         '<section class="simple-section" id="simple-experience"><p class="simple-eyebrow">CAREER</p><h2>Experience</h2>' +
           '<div class="simple-card-grid">' + simpleExperienceMarkup() + '</div></section>' +
         '<section class="simple-section" id="simple-education"><p class="simple-eyebrow">BACKGROUND</p><h2>About & education</h2>' +
@@ -183,11 +189,12 @@
             '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a></div></section>' +
         '<footer class="simple-footer">© ' + escapeHtml(profile.name) + ' · Software Engineering Portfolio</footer>' +
       '</div>';
+    byId("simplePortfolio").dataset.rendered = "true";
   }
 
   function showSimplePortfolio() {
     simpleMode = true;
-    renderSimplePortfolio();
+    if (byId("simplePortfolio").dataset.rendered !== "true") renderSimplePortfolio();
     byId("worldExperience").hidden = true;
     byId("simplePortfolio").hidden = false;
     document.documentElement.classList.add("simple-page");
@@ -195,6 +202,8 @@
     document.title = profileTitle();
     history.replaceState(null, "", window.location.pathname + "?view=simple");
     if (renderer) renderer.setAnimationLoop(null);
+    initializeSamuraiPreview();
+    if (heroRenderer && !document.hidden) heroRenderer.setAnimationLoop(renderSamuraiPreview);
     window.scrollTo(0, 0);
   }
 
@@ -210,6 +219,7 @@
     document.body.classList.remove("simple-page");
     document.title = originalPageTitle;
     history.replaceState(null, "", window.location.pathname);
+    if (heroRenderer) heroRenderer.setAnimationLoop(null);
     window.scrollTo(0, 0);
     if (gameInitialized && renderer) {
       clock.getDelta();
@@ -1237,6 +1247,110 @@
     renderer.setSize(width, height, false);
   }
 
+  function resizeSamuraiPreview() {
+    if (!heroRenderer || !heroCamera) return;
+    const bounds = heroRenderer.domElement.getBoundingClientRect();
+    if (bounds.width < 1 || bounds.height < 1) return;
+    heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5));
+    heroRenderer.setSize(bounds.width, bounds.height, false);
+    const halfHeight = 1.42;
+    const halfWidth = halfHeight * bounds.width / bounds.height;
+    heroCamera.left = -halfWidth;
+    heroCamera.right = halfWidth;
+    heroCamera.top = halfHeight;
+    heroCamera.bottom = -halfHeight;
+    heroCamera.updateProjectionMatrix();
+  }
+
+  function renderSamuraiPreview(time) {
+    if (!heroRenderer || !heroScene || !heroCamera || document.hidden || !simpleMode) return;
+    if (heroPlayer && !reducedMotion) {
+      const seconds = time * .001;
+      heroPlayer.rotation.y = Math.sin(seconds * .32) * .055;
+      heroPlayer.position.y = Math.sin(seconds * 1.1) * .012;
+    }
+    heroRenderer.render(heroScene, heroCamera);
+  }
+
+  async function initializeSamuraiPreview() {
+    const canvas = byId("simpleSamuraiCanvas");
+    if (!canvas || !simpleMode || heroRenderer || heroInitializing) return;
+    heroInitializing = true;
+    let previewRenderer;
+    try {
+      if (!THREE) THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
+      if (!simpleMode) return;
+
+      const previewScene = new THREE.Scene();
+      const previousScene = scene;
+      const previousPlayer = player;
+      const previousSword = samuraiSword;
+      let previewPlayer;
+      scene = previewScene;
+      player = null;
+      samuraiSword = null;
+      try {
+        addPlayer();
+        previewPlayer = player;
+      } finally {
+        scene = previousScene;
+        player = previousPlayer;
+        samuraiSword = previousSword;
+      }
+
+      previewPlayer.position.set(0, 0, 0);
+      previewPlayer.rotation.y = -.08;
+      previewScene.add(new THREE.HemisphereLight("#e9eee1", "#26382d", 2.15));
+      const keyLight = new THREE.DirectionalLight("#fff0d5", 3.2);
+      keyLight.position.set(-3.5, 5, 5);
+      previewScene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight("#a9c98f", 1.7);
+      rimLight.position.set(3.5, 3.2, -3);
+      previewScene.add(rimLight);
+      const footShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(.7, 40),
+        new THREE.MeshBasicMaterial({ color: "#0b140e", transparent: true, opacity: .32, depthWrite: false })
+      );
+      footShadow.rotation.x = -Math.PI / 2;
+      footShadow.scale.y = .58;
+      footShadow.position.y = -.018;
+      previewScene.add(footShadow);
+
+      const previewCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 30);
+      previewCamera.position.set(2, 2.05, 7.2);
+      previewCamera.lookAt(0, 1.15, 0);
+      previewRenderer = new THREE.WebGLRenderer({ canvas, antialias: !compact, alpha: true, powerPreference: "low-power" });
+      previewRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      previewRenderer.toneMappingExposure = 1.08;
+      previewRenderer.setClearColor(0x000000, 0);
+
+      heroScene = previewScene;
+      heroCamera = previewCamera;
+      heroPlayer = previewPlayer;
+      heroRenderer = previewRenderer;
+      resizeSamuraiPreview();
+      if (typeof ResizeObserver === "function") {
+        heroResizeObserver = new ResizeObserver(resizeSamuraiPreview);
+        heroResizeObserver.observe(canvas.parentElement);
+      } else {
+        window.addEventListener("resize", resizeSamuraiPreview);
+      }
+      canvas.parentElement.classList.add("is-3d-ready");
+      if (!document.hidden) heroRenderer.setAnimationLoop(renderSamuraiPreview);
+    } catch (error) {
+      if (previewRenderer) previewRenderer.dispose();
+      heroRenderer = null;
+      heroScene = null;
+      heroCamera = null;
+      heroPlayer = null;
+      if (canvas.parentElement) canvas.parentElement.classList.remove("is-3d-ready");
+      console.warn("The samurai preview could not start; showing its illustrated fallback.", error);
+    } finally {
+      heroInitializing = false;
+    }
+  }
+
   function buildFallback(error) {
     console.warn("The 3D world could not start; showing the accessible portfolio index.", error);
     byId("loading").classList.add("is-ready");
@@ -1252,7 +1366,10 @@
     try {
       setLoading(8, "Preparing the mountain valley…");
       THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
-      if (simpleMode) return;
+      if (simpleMode) {
+        initializeSamuraiPreview();
+        return;
+      }
       if (!window.WebGLRenderingContext) throw new Error("WebGL is not available in this browser.");
       renderer = new THREE.WebGLRenderer({ canvas: byId("world"), antialias: !compact, alpha: false, powerPreference: "high-performance" });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1331,6 +1448,10 @@
   }
 
   document.addEventListener("visibilitychange", () => {
+    if (heroRenderer) {
+      if (document.hidden || !simpleMode) heroRenderer.setAnimationLoop(null);
+      else heroRenderer.setAnimationLoop(renderSamuraiPreview);
+    }
     if (!renderer) return;
     if (document.hidden || simpleMode) renderer.setAnimationLoop(null);
     else { clock.getDelta(); renderer.setAnimationLoop(render); }

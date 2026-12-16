@@ -336,8 +336,11 @@ body.simple-page { background: #111c17; color: #edf0e4; }
 .simple-eyebrow { color: var(--simple-sage); }
 .simple-hero h1 { color: var(--simple-text); }
 .simple-lead { color: var(--simple-muted); }
-.simple-hero-art { width: 100%; max-width: 410px; justify-self: end; margin: 0; }
-.simple-hero-art img { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 22px 36px rgba(0, 0, 0, .22)); }
+.simple-hero-art { position: relative; width: 100%; max-width: 410px; aspect-ratio: .82; justify-self: end; margin: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 52%, rgba(91, 119, 74, .24), transparent 68%); }
+.simple-hero-art canvas, .simple-hero-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.simple-hero-art canvas { z-index: 1; }
+.simple-hero-art img { z-index: 2; filter: drop-shadow(0 22px 36px rgba(0, 0, 0, .22)); transition: opacity .25s ease, visibility .25s ease; }
+.simple-hero-art.is-3d-ready img { visibility: hidden; opacity: 0; }
 .simple-hero-links a, .simple-contact-links a { border-color: rgba(184, 201, 154, .32); color: #d5ddcb; }
 .simple-hero-links a:first-child { border-color: #657c54; background: #526b47; color: #f4f2e7; }
 .simple-hero-links a:hover, .simple-contact-links a:hover { border-color: var(--simple-sage); color: var(--simple-sage); }
