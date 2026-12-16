@@ -28,6 +28,4 @@ On touch screens, use the on-screen movement pad and the map. Choose **Skip expl
 
 Edit `portfolio-data.js` to update the profile links, education, experience, projects, skills, achievements, or world locations. Project GitHub and demo links are only displayed when their fields contain real URLs. Keep unavailable project details empty.
 
-The Resume links open the Google Drive file configured in `portfolio-data.js`.
-
 Live portfolio: [devashree1923.github.io/Devashree_Pravakar](https://devashree1923.github.io/Devashree_Pravakar/)

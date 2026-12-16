@@ -6,8 +6,7 @@ window.PORTFOLIO_DATA = {
     statement: "Building scalable systems, solving complex problems, and creating meaningful technology.",
     email: "devashree.pravakar05@gmail.com",
     linkedin: "https://www.linkedin.com/in/devashree-pravakar/",
-    github: "https://github.com/devashree1923",
-    resume: "https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk"
+    github: "https://github.com/devashree1923"
   },
   locations: [
     { id: "home", number: "01", title: "Home", label: "Home", glyph: "✳", position: [0, 0], radius: 8.2, color: "#718d70" },

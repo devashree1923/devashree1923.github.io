@@ -159,15 +159,13 @@
         '<nav class="simple-nav" aria-label="Portfolio sections">' +
           '<a href="#simple-about">About</a><a href="#simple-experience">Experience</a><a href="#simple-education">Education</a><a href="#simple-projects">Projects</a>' +
           '<a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
-          '<a class="simple-resume" href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a>' +
         '</nav>' +
         '<button class="simple-world-link" data-action="game-view">Explore 3D world</button>' +
       '</div></header>' +
       '<div class="simple-content">' +
         '<section class="simple-hero" id="simple-about"><div class="simple-hero-copy"><p class="simple-eyebrow">SOFTWARE ENGINEER · PORTFOLIO</p>' +
           '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
-          '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a>' +
-            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">View resume ↗</a></div></div>' +
+          '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a></div></div>' +
           '<figure class="simple-hero-art"><canvas id="simpleSamuraiCanvas" role="img" aria-label="Three-dimensional model of the female samurai from the portfolio world"></canvas><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
         '<section class="simple-section" id="simple-experience"><p class="simple-eyebrow">CAREER</p><h2>Experience</h2>' +
           '<div class="simple-card-grid">' + simpleExperienceMarkup() + '</div></section>' +
@@ -185,8 +183,7 @@
           '<p>' + escapeHtml(profile.email) + '</p><div class="simple-contact-links">' +
             '<a href="mailto:' + escapeHtml(profile.email) + '">Email</a>' +
             '<a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
-            '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
-            '<a href="' + escapeHtml(profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a></div></section>' +
+            '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a></div></section>' +
         '<footer class="simple-footer">© ' + escapeHtml(profile.name) + ' · Software Engineering Portfolio</footer>' +
       '</div>';
     byId("simplePortfolio").dataset.rendered = "true";
@@ -233,8 +230,7 @@
         '<p class="content-lead">' + escapeHtml(DATA.profile.statement) + '</p><div class="fact-grid">' +
         '<article class="fact-card"><small>Current role</small><strong>Software Developer · BNY</strong></article>' +
         '<article class="fact-card"><small>Starting point</small><strong>VIT Chennai · Computer Science</strong></article></div>' +
-        '<div class="contact-links"><button class="button button-primary" data-action="visit" data-id="origin">About & education ↗</button>' +
-        '<a href="' + escapeHtml(DATA.profile.resume) + '" target="_blank" rel="noopener">Open resume ↗</a></div>';
+        '<div class="contact-links"><button class="button button-primary" data-action="visit" data-id="origin">About & education ↗</button></div>';
     }
     if (id === "origin") {
       const education = DATA.education;
@@ -264,8 +260,7 @@
         '<p class="content-lead">Have an opportunity, a project idea, or just want to say hello? I’d be happy to hear from you.</p>' +
         '<div class="contact-links"><a href="mailto:' + escapeHtml(DATA.profile.email) + '">Email Devashree ↗</a>' +
         '<a href="' + escapeHtml(DATA.profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
-        '<a href="' + escapeHtml(DATA.profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
-        '<a href="' + escapeHtml(DATA.profile.resume) + '" target="_blank" rel="noopener">Resume ↗</a></div>' +
+        '<a href="' + escapeHtml(DATA.profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a></div>' +
         '<p class="content-lead">' + escapeHtml(DATA.profile.email) + '</p>';
     }
     return "";

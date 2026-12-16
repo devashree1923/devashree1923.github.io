@@ -184,7 +184,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--aqua); outline-
   .primary-nav { gap: 1px; }
   .nav-button { width: 30px; height: 36px; overflow: hidden; gap: 0; padding: 0; color: transparent; font-size: 0; }
   .nav-button > span { color: var(--aqua); font-size: 17px; }
-  .resume-link { width: 34px; }
   .skip-link { display: none; }
   .player-hud { top: 83px; left: 17px; gap: 13px; }
   .progress-wrap { width: 112px; }
@@ -240,7 +239,6 @@ body.simple-page { min-height: 100vh; background: #f4f6f1; color: #25322b; }
 .simple-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(12px,2vw,25px); margin-left: auto; }
 .simple-nav a, .simple-world-link { color: #46584b; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .simple-nav a:hover { color: #1f6a43; }
-.simple-nav .simple-resume { color: #1f6a43; }
 .simple-world-link { padding: 10px 13px; border: 1px solid #cbd8cd; background: transparent; cursor: pointer; }
 .simple-world-link:hover { border-color: #718c76; background: #eef3ed; }
 .simple-content { width: min(1040px,calc(100% - 48px)); margin: 0 auto; }
@@ -319,7 +317,7 @@ body.simple-page { background: #111c17; color: #edf0e4; }
 .simple-brand { color: var(--simple-text); }
 .simple-brand small { color: #a5b39b; }
 .simple-nav a, .simple-world-link { color: #c6cdbd; }
-.simple-nav a:hover, .simple-nav .simple-resume { color: var(--simple-sage); }
+.simple-nav a:hover { color: var(--simple-sage); }
 .simple-world-link { border-color: rgba(184, 201, 154, .35); }
 .simple-world-link:hover { border-color: var(--simple-sage); background: rgba(184, 201, 154, .09); }
 .simple-content { position: relative; }
