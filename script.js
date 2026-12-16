@@ -23,7 +23,6 @@
   let questUnlocked = false;
   let clock;
   let markerObjects = [];
-  let clouds = [];
   const landmarksLoaded = new Set();
   let particles;
   let particlePositions;
@@ -65,7 +64,7 @@
       const top = Math.max(13, Math.min(88, 50 + location.position[1] / 47 * 75));
       return '<button class="map-node ' + (discovered.has(location.id) ? "is-found" : "") + '" style="left:' + left + '%;top:' + top + '%" data-action="visit" data-id="' + escapeHtml(location.id) + '" aria-label="Travel to ' + escapeHtml(location.title) + '">' +
       '<span class="map-node-mark">' + escapeHtml(location.glyph) + '</span><span><strong>' + escapeHtml(location.label) + '</strong><small>' +
-      (location.id === "projects" && !questUnlocked ? "Access sealed" : discovered.has(location.id) ? "Viewed" : "Available") + '</small></span></button>';
+      (location.id === "projects" && !questUnlocked ? "Gate closed" : discovered.has(location.id) ? "Viewed" : "Available") + '</small></span></button>';
     }).join("");
   }
 
@@ -202,9 +201,9 @@
     const questRows = locations.map((location) => {
       const found = discovered.has(location.id);
       const sealed = location.id === "projects" && !questUnlocked;
-      const status = sealed ? "PROJECTS · ACCESS SEALED" : found ? "SECTION VIEWED" : "SECTION AVAILABLE";
+      const status = sealed ? "PROJECTS · GATE CLOSED" : found ? "SECTION VIEWED" : "SECTION AVAILABLE";
       const detail = sectionDetails[location.id] || "Portfolio details";
-      const description = sealed ? "Approach the Projects marker and use the sword to open this section." : found ? detail + "." : detail + ". Select to view this section.";
+      const description = sealed ? "Approach the Projects gate and use the sword to open it." : found ? detail + "." : detail + ". Select to view this section.";
       const action = sealed ? "Go to Projects ↗" : found ? "Open section ↗" : "View section ↗";
       return '<article class="record-card"><span class="record-meta">' + status + '</span>' +
         '<h3>' + escapeHtml(location.title) + '</h3><p>' + description + '</p>' +
@@ -212,7 +211,7 @@
     }).join("");
     byId("contentBody").innerHTML = '<p class="content-kicker">PORTFOLIO SECTIONS · ' + String(discovered.size).padStart(2, "0") + ' / 06 VIEWED</p><h2 id="contentTitle">Portfolio sections</h2>' +
       '<p class="content-lead">Choose a section directly, or explore the world to reach it.</p><div class="record-list">' + questRows + '</div>' +
-      '<div class="empty-note">Controls: WASD or arrow keys to walk · drag to look · press E near a section to open it · at Projects, use E to strike the seal.</div>';
+      '<div class="empty-note">Controls: WASD or arrow keys to walk · drag to look · press E near a section to open it · at Projects, use E to strike the gate.</div>';
     byId("contentDialog").hidden = false;
     focusReturn = document.activeElement;
     byId("contentDialog").querySelector(".close-button").focus();
@@ -259,7 +258,7 @@
     const dz = target.position[1] - player.position.z;
     player.rotation.y = Math.atan2(dx, dz);
     slashSequence = { startedAt: performance.now(), duration: reducedMotion ? 420 : 920, barrierHit: false, opened: false };
-    showToast("PROJECTS ACCESS SEALED · STRIKE TO UNLOCK");
+    showToast("PROJECTS GATE CLOSED · STRIKE TO OPEN");
   }
 
   function travelTo(id) {
@@ -289,7 +288,7 @@
     closeDialog("contentDialog");
     if (id === "projects" && !questUnlocked && player) {
       travelTo(id);
-      showToast("PROJECTS SEALED · PRESS E TO OPEN");
+      showToast("PROJECTS GATE CLOSED · PRESS E TO OPEN");
       return;
     }
     travelTo(id);
@@ -350,68 +349,64 @@
 
   function makeGroundTexture(baseColor, seed) {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
+    canvas.width = canvas.height = 512;
     const context = canvas.getContext("2d");
     context.fillStyle = baseColor;
-    context.fillRect(0, 0, 256, 256);
+    context.fillRect(0, 0, 512, 512);
     let state = seed * 9301 + 49297;
     const random = () => { state = (state * 233280 + 12345) % 2147483647; return state / 2147483647; };
-    for (let index = 0; index < 1150; index++) {
-      const light = random() > .53;
-      context.fillStyle = light ? "rgba(230,238,212,.10)" : "rgba(24,47,39,.12)";
-      const size = 1 + random() * 3.5;
+    for (let index = 0; index < 9000; index++) {
+      const light = random() > .55;
+      context.fillStyle = light ? "rgba(184,174,131,.075)" : "rgba(24,39,28,.13)";
+      const size = .5 + random() * 2.4;
       context.beginPath();
-      context.ellipse(random() * 256, random() * 256, size * 1.7, size, random() * 3, 0, Math.PI * 2);
+      context.ellipse(random() * 512, random() * 512, size * 1.7, size, random() * 3, 0, Math.PI * 2);
       context.fill();
+    }
+    context.strokeStyle = "rgba(194,183,137,.13)";
+    context.lineWidth = 1;
+    for (let index = 0; index < 900; index++) {
+      const x = random() * 512, y = random() * 512;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + (random() - .5) * 5, y + 2 + random() * 5);
+      context.stroke();
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(2.4, 2.4);
-    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    texture.repeat.set(44, 44);
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return texture;
   }
 
-  function heightOnIsland(location, x, z) {
-    const localX = x - location.position[0];
-    const localZ = z - location.position[1];
-    const edge = Math.min(1, Math.hypot(localX, localZ) / location.radius);
-    const seed = location.number.charCodeAt(1) * .13;
-    return .62 + Math.sin(localX * .53 + seed) * .13 + Math.cos(localZ * .39 - seed) * .12 - Math.pow(edge, 5) * .48;
+  function terrainHeight(x, z) {
+    return .12 + Math.sin(x * .055) * .16 + Math.cos(z * .043) * .13 + Math.sin((x + z) * .12) * .035 + Math.cos((x - z) * .18) * .018;
   }
 
-  function makeTerrain(location) {
-    const radius = location.radius;
-    const resolution = compact ? 32 : 46;
-    const positions = [];
-    const uvs = [];
-    const addTriangle = (a, b, c) => {
-      const cx = (a[0] + b[0] + c[0]) / 3;
-      const cz = (a[2] + b[2] + c[2]) / 3;
-      if (Math.hypot(cx, cz) > radius) return;
-      for (const point of [a, b, c]) {
-        positions.push(point[0] + location.position[0], point[1], point[2] + location.position[1]);
-        uvs.push(point[0] / (radius * 2) + .5, point[2] / (radius * 2) + .5);
+  function makeWorldTerrain() {
+    const size = 200;
+    const resolution = compact ? 72 : 100;
+    const positions = [], uvs = [], indices = [];
+    for (let row = 0; row <= resolution; row++) {
+      for (let column = 0; column <= resolution; column++) {
+        const x = (column / resolution - .5) * size;
+        const z = (row / resolution - .5) * size;
+        positions.push(x, terrainHeight(x, z), z);
+        uvs.push(column / resolution, row / resolution);
       }
-    };
+    }
     for (let row = 0; row < resolution; row++) {
-      for (let col = 0; col < resolution; col++) {
-        const x0 = (col / resolution * 2 - 1) * radius;
-        const x1 = ((col + 1) / resolution * 2 - 1) * radius;
-        const z0 = (row / resolution * 2 - 1) * radius;
-        const z1 = ((row + 1) / resolution * 2 - 1) * radius;
-        const vertex = (x, z) => {
-          const edge = Math.min(1, Math.hypot(x, z) / radius);
-          const seed = location.number.charCodeAt(1) * .13;
-          return [x, .62 + Math.sin(x * .53 + seed) * .13 + Math.cos(z * .39 - seed) * .12 - Math.pow(edge, 5) * .48, z];
-        };
-        const a = vertex(x0, z0), b = vertex(x1, z0), c = vertex(x0, z1), d = vertex(x1, z1);
-        addTriangle(a, c, b); addTriangle(b, c, d);
+      for (let column = 0; column < resolution; column++) {
+        const a = row * (resolution + 1) + column;
+        const b = a + 1, c = a + resolution + 1, d = c + 1;
+        indices.push(a, c, b, b, c, d);
       }
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
     geometry.computeVertexNormals();
     return geometry;
   }
@@ -429,28 +424,15 @@
     return mesh;
   }
 
-  function addIsland(location, index) {
-    const [x, z] = location.position;
-    const rockMaterial = material("#514f47", .98);
-    const strata = new THREE.CylinderGeometry(location.radius * .72, location.radius * .57, 3.5, compact ? 28 : 40, 5, false);
-    const rockPositions = strata.attributes.position;
-    for (let i = 0; i < rockPositions.count; i++) {
-      const px = rockPositions.getX(i), pz = rockPositions.getZ(i);
-      const jitter = 1 + Math.sin(px * 2.1 + index) * .045 + Math.cos(pz * 1.7 - index) * .035;
-      rockPositions.setX(i, px * jitter);
-      rockPositions.setZ(i, pz * jitter);
-    }
-    strata.computeVertexNormals();
-    const rock = addMesh(strata, rockMaterial, x, -1.15, z);
-    rock.material.flatShading = true;
-
-    const ground = material("#ffffff", .96, { map: makeGroundTexture(location.color, index + 2), color: "#ffffff" });
-    const top = addMesh(makeTerrain(location), ground, 0, 0, 0);
-    top.receiveShadow = true;
-    addMesh(new THREE.CylinderGeometry(location.radius * .9, location.radius * .58, .22, 12), material("#988c70", .95), x, -.5, z);
+  function addLocationClearing(location, index) {
     addForest(location, index);
     addPath(location);
     addMarker(location);
+  }
+
+  function addWorldGround() {
+    const ground = material("#ffffff", .98, { map: makeGroundTexture("#52694d", 19), color: "#ffffff" });
+    addMesh(makeWorldTerrain(), ground, 0, 0, 0);
   }
 
   function loadNearbyLandmarks() {
@@ -466,151 +448,268 @@
   }
 
   function addForest(location, seed) {
-    const count = compact ? 13 : 23;
-    const trunkMaterial = material("#564b3c", .9);
-    const trunkGeometry = new THREE.CylinderGeometry(.10, .19, 1.25, 5);
-    const leafGeometry = new THREE.ConeGeometry(.67, 1.55, 6, 1);
+    const count = location.id ? (compact ? 14 : 24) : (compact ? 28 : 52);
+    const trunkMaterial = material("#514437", .97);
+    const trunkGeometry = new THREE.CylinderGeometry(.075, .15, 2.15, 8);
+    const leafGeometries = [
+      new THREE.ConeGeometry(.92, 1.55, 10, 2),
+      new THREE.ConeGeometry(.72, 1.5, 10, 2),
+      new THREE.ConeGeometry(.52, 1.35, 10, 2)
+    ];
     const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, count);
-    const leaves = new THREE.InstancedMesh(leafGeometry, material("#ffffff", .91), count);
-    const foliage = {
-      home: ["#4c7157", "#618067", "#6c7460"], origin: ["#536e5a", "#78906b", "#8b9477"],
-      career: ["#506b62", "#678375", "#81876b"], projects: ["#477469", "#648778", "#87936d"],
-      skills: ["#566d51", "#7d9063", "#8a936c"], contact: ["#507571", "#70907c", "#8a9c82"]
-    }[location.id];
-    const leafColors = foliage.map((color) => new THREE.Color(color));
+    const foliage = leafGeometries.map((geometry, layer) => {
+      const mesh = new THREE.InstancedMesh(geometry, material("#ffffff", .96), count);
+      mesh.userData.layer = layer;
+      return mesh;
+    });
+    const leafColors = ["#304b39", "#3d5940", "#496448", "#586a4b", "#3c5544"].map((color) => new THREE.Color(color));
     const dummy = new THREE.Object3D();
     let state = seed + 81;
     const random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
     for (let i = 0; i < count; i++) {
       const angle = random() * Math.PI * 2;
-      const radius = location.radius * (.61 + random() * .24);
+      const radius = location.radius * (.83 + random() * .38);
       const x = location.position[0] + Math.cos(angle) * radius;
       const z = location.position[1] + Math.sin(angle) * radius;
-      const groundY = heightOnIsland(location, x, z);
-      const scale = .68 + random() * .62;
-      dummy.position.set(x, groundY + .58 * scale, z);
+      const groundY = terrainHeight(x, z);
+      const scale = .78 + random() * .55;
+      const treeObstacle = new THREE.Object3D();
+      treeObstacle.position.set(x, groundY, z);
+      treeObstacle.userData.radius = .42 * scale;
+      scene.userData.obstacles.push(treeObstacle);
+      dummy.position.set(x, groundY + 1.07 * scale, z);
       dummy.rotation.set(0, random() * Math.PI, 0);
-      dummy.scale.setScalar(scale);
+      dummy.scale.set(scale, scale, scale);
       dummy.updateMatrix(); trunks.setMatrixAt(i, dummy.matrix);
-      dummy.position.y = groundY + 1.42 * scale;
-      dummy.scale.set(scale, scale * (.82 + random() * .5), scale);
-      dummy.updateMatrix();
-      leaves.setMatrixAt(i, dummy.matrix);
-      leaves.setColorAt(i, leafColors[Math.floor(random() * leafColors.length)]);
+      for (let layer = 0; layer < foliage.length; layer++) {
+        dummy.position.set(x, groundY + (1.8 + layer * .68) * scale, z);
+        dummy.rotation.set(0, random() * Math.PI * 2, 0);
+        dummy.scale.set(scale, scale * (.86 + random() * .2), scale);
+        dummy.updateMatrix();
+        foliage[layer].setMatrixAt(i, dummy.matrix);
+        foliage[layer].setColorAt(i, leafColors[Math.floor(random() * leafColors.length)]);
+      }
     }
     trunks.instanceMatrix.needsUpdate = true;
-    leaves.instanceMatrix.needsUpdate = true;
-    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
-    scene.add(leaves);
+    trunks.castShadow = !compact;
+    trunks.receiveShadow = !compact;
+    foliage.forEach((mesh) => {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.castShadow = !compact;
+      mesh.receiveShadow = !compact;
+      scene.add(mesh);
+    });
     scene.add(trunks);
   }
 
   function addPath(location) {
     const [x, z] = location.position;
-    const stoneMaterial = material("#b5a98b", .9);
-    for (let step = 0; step < 5; step++) {
-      const radius = 4.7 - step * .75;
-      const px = x + radius;
-      const pz = z + Math.sin(step * .7) * .25;
-      const stone = addMesh(new THREE.CylinderGeometry(.31, .38, .12, 7), stoneMaterial, px, heightOnIsland(location, px, pz) + .08, pz);
-      stone.rotation.y = step * .37;
+    const stoneMaterial = material("#777568", .95);
+    for (let step = 0; step < 8; step++) {
+      const radius = location.radius * .65 - step * .48;
+      const px = x + Math.sin(step * .57) * .22;
+      const pz = z + radius;
+      const stone = addMesh(new THREE.CylinderGeometry(.28, .34, .1, 9), stoneMaterial, px, terrainHeight(px, pz) + .045, pz);
+      stone.rotation.y = step * .27;
     }
   }
 
-  function addPillar(parent, x, y, z, height, color = "#a9a17e", radius = .16) {
-    const column = addMesh(new THREE.CylinderGeometry(radius * .76, radius, height, 8), material(color, .63), x, y + height / 2, z, parent);
-    addMesh(new THREE.CylinderGeometry(radius * 1.35, radius * 1.35, .13, 8), material("#c4b68d", .64), x, y + height, z, parent);
-    return column;
+  function makeRoofTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512; canvas.height = 256;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#343a39";
+    context.fillRect(0, 0, 512, 256);
+    for (let row = 0; row < 16; row++) {
+      const offset = row % 2 ? 16 : 0;
+      for (let column = -1; column < 17; column++) {
+        const x = column * 32 + offset, y = row * 16;
+        context.fillStyle = (row + column) % 4 === 0 ? "#4b504d" : "#3c4240";
+        context.fillRect(x + 1, y + 1, 30, 15);
+        context.strokeStyle = "rgba(18,23,23,.7)";
+        context.lineWidth = 1;
+        context.beginPath(); context.moveTo(x + 2, y + 14); context.lineTo(x + 30, y + 14); context.stroke();
+      }
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(3, 2);
+    return texture;
+  }
+
+  function makeWoodTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256; canvas.height = 256;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#503e2d"; context.fillRect(0, 0, 256, 256);
+    for (let index = 0; index < 85; index++) {
+      const x = index * 3 + (index % 4) * 2;
+      context.strokeStyle = index % 3 ? "rgba(24,18,14,.25)" : "rgba(185,142,91,.14)";
+      context.lineWidth = 1 + (index % 3);
+      context.beginPath(); context.moveTo(x, 0); context.bezierCurveTo(x - 4, 70, x + 5, 180, x - 1, 256); context.stroke();
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    return texture;
+  }
+
+  function addShojiPanel(parent, x, y, z, width, height, wood, paper) {
+    addMesh(new THREE.BoxGeometry(width, height, .055), paper, x, y, z, parent);
+    const verticalBars = Math.max(2, Math.round(width / .32));
+    const horizontalBars = Math.max(3, Math.round(height / .38));
+    for (let index = 0; index <= verticalBars; index++) {
+      const px = x - width / 2 + width * index / verticalBars;
+      addMesh(new THREE.BoxGeometry(.045, height + .08, .09), wood, px, y, z + .035, parent);
+    }
+    for (let index = 0; index <= horizontalBars; index++) {
+      const py = y - height / 2 + height * index / horizontalBars;
+      addMesh(new THREE.BoxGeometry(width + .08, .045, .09), wood, x, py, z + .035, parent);
+    }
+  }
+
+  function addJapaneseHall(parent, options = {}) {
+    const width = options.width || 4.1;
+    const depth = options.depth || 3.4;
+    const height = options.height || 2.6;
+    const wood = options.wood;
+    const timber = options.timber;
+    const paper = options.paper;
+    const roof = options.roof;
+    const wall = material(options.wall || "#777565", .96);
+    addMesh(new THREE.BoxGeometry(width + .48, .2, depth + .48), material("#666256", .95), 0, .16, 0, parent);
+    addMesh(new THREE.BoxGeometry(width, .14, depth), wood, 0, .31, 0, parent);
+
+    const postX = width / 2 - .16, postZ = depth / 2 - .14;
+    for (const side of [-1, 1]) for (const front of [-1, 1]) {
+      const post = addMesh(new THREE.BoxGeometry(.19, height, .2), timber, side * postX, .34 + height / 2, front * postZ, parent);
+      post.rotation.z = side * .012;
+    }
+    addMesh(new THREE.BoxGeometry(width + .18, .18, .22), timber, 0, .48, -postZ, parent);
+    addMesh(new THREE.BoxGeometry(width + .34, .22, .24), timber, 0, height + .28, 0, parent);
+    addMesh(new THREE.BoxGeometry(.16, height - .2, depth - .28), wall, -postX, .34 + height / 2, 0, parent);
+    addMesh(new THREE.BoxGeometry(.16, height - .2, depth - .28), wall, postX, .34 + height / 2, 0, parent);
+    addMesh(new THREE.BoxGeometry(width - .2, height - .2, .14), wall, 0, .34 + height / 2, -postZ, parent);
+
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-width * .38, 0);
+    gableShape.lineTo(0, .55);
+    gableShape.lineTo(width * .38, 0);
+    gableShape.closePath();
+    for (const side of [-1, 1]) {
+      const gable = addMesh(new THREE.ShapeGeometry(gableShape), wall, 0, height + .42, side * (depth / 2 + .42), parent);
+      if (side < 0) gable.rotation.y = Math.PI;
+    }
+
+    const doorWidth = (width - .68) / 2;
+    if (!options.openFront) {
+      for (const side of [-1, 1]) {
+        addShojiPanel(parent, side * doorWidth / 2, 1.38, postZ, doorWidth, 2.05, wood, paper);
+      }
+    }
+    for (const side of [-1, 1]) {
+      addMesh(new THREE.BoxGeometry(.1, height, .12), timber, side * postX, .34 + height / 2, postZ, parent);
+    }
+
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-width / 2 - .48, -.16);
+    roofShape.quadraticCurveTo(-width * .34, -.06, 0, .66);
+    roofShape.quadraticCurveTo(width * .34, -.06, width / 2 + .48, -.16);
+    roofShape.lineTo(width / 2 + .48, -.31);
+    roofShape.lineTo(-width / 2 - .48, -.31);
+    roofShape.closePath();
+    const roofGeometry = new THREE.ExtrudeGeometry(roofShape, { depth: depth + .78, steps: 1, bevelEnabled: false, curveSegments: 8 });
+    roofGeometry.translate(0, 0, -(depth + .78) / 2);
+    addMesh(roofGeometry, roof, 0, height + .45, 0, parent);
+    const ridge = addMesh(new THREE.CylinderGeometry(.105, .105, depth + .95, 10), timber, 0, height + 1.04, 0, parent);
+    ridge.rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const eave = addMesh(new THREE.BoxGeometry(.14, .18, depth + .88), timber, side * (width / 2 + .43), height + .28, 0, parent);
+      eave.rotation.z = side * .06;
+    }
+  }
+
+  function addStoneLantern(parent, x, z, stone) {
+    addMesh(new THREE.CylinderGeometry(.16, .21, .75, 8), stone, x, .48, z, parent);
+    addMesh(new THREE.BoxGeometry(.72, .14, .62), stone, x, .9, z, parent);
+    addMesh(new THREE.BoxGeometry(.48, .4, .4), material("#45483e", .97), x, 1.17, z, parent);
+    addMesh(new THREE.ConeGeometry(.43, .24, 8), stone, x, 1.49, z, parent);
+    addMesh(new THREE.CylinderGeometry(.09, .09, .16, 7), stone, x, 1.68, z, parent);
   }
 
   function addLandmark(location) {
     const [x, z] = location.position;
-    const stone = material("#777564", .73);
-    const trim = material("#c1b18b", .58, { metalness: .12 });
-    const glow = new THREE.MeshStandardMaterial({ color: "#b3dee2", emissive: "#58aeb6", emissiveIntensity: 1.2, roughness: .32, metalness: .2 });
-    const pinkGlow = new THREE.MeshStandardMaterial({ color: "#e27396", emissive: "#ad466c", emissiveIntensity: .9, roughness: .36 });
-    const lavenderGlow = new THREE.MeshStandardMaterial({ color: "#efcfe3", emissive: "#866282", emissiveIntensity: .72, roughness: .4 });
+    const stone = material("#706f63", .98);
+    const woodMap = makeWoodTexture();
+    const tileMap = makeRoofTexture();
+    const timber = material("#4b3829", .92, { map: woodMap });
+    const wood = material("#68513a", .93, { map: woodMap });
+    const roof = material("#ffffff", .94, { map: tileMap, color: "#ffffff" });
+    const paper = material("#b6b29f", .96);
     const group = new THREE.Group();
-    group.position.set(x, .55, z);
+    group.position.set(x, terrainHeight(x, z), z);
     scene.add(group);
 
-    addMesh(new THREE.CylinderGeometry(3.15, 3.45, .45, 12), stone, 0, 0, 0, group);
-    addMesh(new THREE.CylinderGeometry(2.75, 3.1, .18, 16), trim, 0, .29, 0, group);
+    const courtyard = addMesh(new THREE.CylinderGeometry(3.35, 3.55, .24, 28), stone, 0, .1, 0, group);
+    courtyard.receiveShadow = true;
+    const hallOptions = { wood, timber, paper, roof, width: location.id === "career" ? 4.7 : 4.1, depth: 3.4, height: 2.55, openFront: location.id === "projects" };
+    addJapaneseHall(group, hallOptions);
 
     if (location.id === "home") {
-      for (let i = 0; i < 6; i++) {
-        const angle = i / 6 * Math.PI * 2;
-        addPillar(group, Math.cos(angle) * 1.95, .39, Math.sin(angle) * 1.95, 2.25, "#a89e80", .16);
+      const gateWood = material("#713b2d", .92, { map: woodMap });
+      for (const side of [-1, 1]) {
+        addMesh(new THREE.CylinderGeometry(.18, .23, 3.25, 10), gateWood, side * 2.7, 1.72, 2.7, group);
+        addMesh(new THREE.CylinderGeometry(.3, .3, .16, 10), gateWood, side * 2.7, 3.34, 2.7, group);
       }
-      addMesh(new THREE.CylinderGeometry(2.3, 2.55, .24, 12), trim, 0, 2.9, 0, group);
-      const canopy = addMesh(new THREE.SphereGeometry(1.28, 12, 8, 0, Math.PI * 2, 0, Math.PI * .52), material("#435c54", .58), 0, 3.02, 0, group);
-      canopy.scale.y = 1.25;
-      addMesh(new THREE.OctahedronGeometry(.32, 1), glow, 0, 4.2, 0, group);
-      const waterfall = addMesh(new THREE.PlaneGeometry(1.1, 4), new THREE.MeshBasicMaterial({ color: "#86c7cb", transparent: true, opacity: .48, side: THREE.DoubleSide }), -6.25, -1.15, 1.4, scene);
-      waterfall.rotation.y = .28;
+      addMesh(new THREE.BoxGeometry(6.3, .28, .34), gateWood, 0, 3.34, 2.7, group).rotation.z = -.035;
+      addMesh(new THREE.BoxGeometry(5.5, .18, .28), gateWood, 0, 3.02, 2.7, group);
     } else if (location.id === "origin") {
-      for (let i = 0; i < 8; i++) {
-        const angle = i / 8 * Math.PI * 2;
-        addPillar(group, Math.cos(angle) * 2.13, .38, Math.sin(angle) * 2.13, 3.25, i % 2 ? "#a79c7f" : "#8c927e", .14);
-      }
-      addMesh(new THREE.CylinderGeometry(2.45, 2.15, .32, 10), stone, 0, 3.62, 0, group);
-      addMesh(new THREE.CylinderGeometry(.95, 1.32, 3.3, 10), material("#687a6d", .73), 0, 2.3, 0, group);
-      addMesh(new THREE.ConeGeometry(1.3, 1.35, 8), trim, 0, 4.72, 0, group);
-      for (let row = 0; row < 3; row++) {
-        addMesh(new THREE.TorusGeometry(1.25 - row * .1, .055, 6, 16), glow, 0, 1.25 + row * .75, 0, group).rotation.x = Math.PI / 2;
+      addMesh(new THREE.BoxGeometry(1.15, .45, .18), material("#4f4637", .96), 0, 1.25, 1.79, group);
+      for (let row = 0; row < 4; row++) {
+        const stair = addMesh(new THREE.BoxGeometry(2.2 - row * .18, .13, .32), stone, 0, .14 + row * .13, 2.45 - row * .34, group);
+        stair.rotation.x = -.025;
       }
     } else if (location.id === "career") {
-      for (let tower = 0; tower < 3; tower++) {
-        const tx = (tower - 1) * 1.65;
-        const height = [4.6, 6.2, 5.2][tower];
-        addMesh(new THREE.BoxGeometry(1.1, height, 1.05), material(tower === 1 ? "#657a70" : "#777966", .62, { metalness: .12 }), tx, .48 + height / 2, 0, group);
-        for (let band = 0; band < 4; band++) {
-          const y = .85 + band * 1.13;
-          addMesh(new THREE.BoxGeometry(1.14, .12, 1.09), trim, tx, y, 0, group);
-          addMesh(new THREE.BoxGeometry(.45, .44, .035), glow, tx, y + .35, .54, group);
-        }
-      }
-      addMesh(new THREE.TorusGeometry(2.5, .09, 7, 32), pinkGlow, 0, 2.2, 0, group).rotation.x = Math.PI / 2;
-    } else if (location.id === "projects") {
-      addMesh(new THREE.CylinderGeometry(2.15, 2.55, .24, 8), material("#55685f", .45, { metalness: .35 }), 0, .48, 0, group);
-      addMesh(new THREE.TorusGeometry(1.82, .12, 8, 40), glow, 0, .82, 0, group).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 5; i++) {
-        const angle = i / 5 * Math.PI * 2;
-        const shardMaterial = i % 3 === 0 ? lavenderGlow : i % 2 ? pinkGlow : glow;
-        const shard = addMesh(new THREE.OctahedronGeometry(.65 + (i % 2) * .26, 1), shardMaterial, Math.cos(angle) * 2.0, 1.55 + (i % 3) * .3, Math.sin(angle) * 2.0, group);
-        shard.scale.y = 1.8;
-        shard.rotation.set(.25 * i, angle, .18 * i);
-      }
-      if (!questUnlocked) {
-        const sealMaterial = new THREE.MeshBasicMaterial({ color: "#efcfe3", transparent: true, opacity: .2, wireframe: true, side: THREE.DoubleSide, depthWrite: false });
-        questBarrierMesh = addMesh(new THREE.IcosahedronGeometry(1.8, 1), sealMaterial, 0, 2.15, 0, group);
-        questBarrierMesh.scale.y = 1.22;
-        const sealOrbit = addMesh(new THREE.TorusGeometry(2.0, .045, 6, 36), glow, 0, 2.15, 0, group);
-        sealOrbit.rotation.x = Math.PI / 2;
-      }
-      addMesh(new THREE.SphereGeometry(.38, 16, 12), material("#dfc999", .23, { metalness: .42 }), 0, 2.1, 0, group);
-    } else if (location.id === "skills") {
-      addMesh(new THREE.CylinderGeometry(2.4, 2.8, .28, 10), material("#606957", .83), 0, .48, 0, group);
-      for (let i = 0; i < 5; i++) {
-        const angle = i / 5 * Math.PI * 2;
-        const px = Math.cos(angle) * 1.9, pz = Math.sin(angle) * 1.9;
-        addMesh(new THREE.BoxGeometry(.65, 2.3 + (i % 2) * .8, .65), material(i % 2 ? "#787d67" : "#647c70", .69), px, 1.75 + (i % 2) * .4, pz, group);
-        addMesh(new THREE.OctahedronGeometry(.32, 0), i % 2 ? pinkGlow : glow, px, 3.15 + (i % 2) * .8, pz, group);
-      }
-      addMesh(new THREE.TorusGeometry(1.13, .06, 8, 28), trim, 0, 2.55, 0, group).rotation.x = Math.PI / 2;
-    } else {
       for (const side of [-1, 1]) {
-        addPillar(group, side * 2.3, .38, 0, 4.4, "#8d927b", .22);
-        addMesh(new THREE.SphereGeometry(.26, 12, 8), trim, side * 2.3, 5.0, 0, group);
+        addStoneLantern(group, side * 2.5, 1.55, stone);
+        addMesh(new THREE.BoxGeometry(.58, .95, .58), timber, side * 2.6, .66, -2.8, group);
       }
-      const portal = addMesh(new THREE.TorusGeometry(1.8, .22, 12, 48), glow, 0, 3.05, 0, group);
-      portal.scale.set(1, 1.38, 1);
-      addMesh(new THREE.CircleGeometry(1.57, 40), new THREE.MeshBasicMaterial({ color: "#5eb2b2", transparent: true, opacity: .16, side: THREE.DoubleSide }), 0, 3.05, -.02, group);
-      addMesh(new THREE.BoxGeometry(5.7, .28, .7), trim, 0, .62, 0, group);
+    } else if (location.id === "projects") {
+      const doorCanvas = document.createElement("canvas");
+      doorCanvas.width = 256; doorCanvas.height = 256;
+      const context = doorCanvas.getContext("2d");
+      context.fillStyle = "#49382a"; context.fillRect(0, 0, 256, 256);
+      for (let row = 0; row < 8; row++) {
+        context.fillStyle = row % 2 ? "#55412f" : "#49382a";
+        context.fillRect(0, row * 33, 256, 31);
+        context.strokeStyle = "rgba(26,20,16,.75)"; context.lineWidth = 3;
+        context.beginPath(); context.moveTo(0, row * 33 + 31); context.lineTo(256, row * 33 + 31); context.stroke();
+      }
+      context.fillStyle = "#322c26";
+      context.fillRect(23, 0, 13, 256); context.fillRect(220, 0, 13, 256);
+      context.fillRect(0, 13, 256, 13); context.fillRect(0, 228, 256, 13);
+      const doorTexture = new THREE.CanvasTexture(doorCanvas);
+      doorTexture.colorSpace = THREE.SRGBColorSpace;
+      const lockedDoor = new THREE.MeshStandardMaterial({ color: "#ffffff", map: doorTexture, roughness: .95, transparent: true, opacity: 1 });
+      questBarrierMesh = addMesh(new THREE.BoxGeometry(2.55, 2.06, .13), lockedDoor, 0, 1.48, 1.83, group);
+      for (const side of [-1, 1]) {
+        addMesh(new THREE.CylinderGeometry(.065, .065, .62, 8), material("#292a25", .62, { metalness: .45 }), side * 1.08, 1.49, 1.93, group);
+      }
+    } else if (location.id === "skills") {
+      for (const side of [-1, 1]) {
+        addMesh(new THREE.CylinderGeometry(.07, .1, 1.7, 7), timber, side * 2.25, .96, 1.25, group);
+        addMesh(new THREE.CylinderGeometry(.08, .08, .82, 7), wood, side * 2.25, 1.45, 1.25, group).rotation.z = Math.PI / 2;
+        addMesh(new THREE.CapsuleGeometry(.08, .78, 3, 5), material("#827052", .99), side * 2.25, 1.1, 1.25, group);
+      }
+    } else {
+      for (const side of [-1, 1]) addStoneLantern(group, side * 2.65, 1.7, stone);
     }
-    const obstacle = new THREE.Mesh(new THREE.SphereGeometry(2.6, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
-    obstacle.position.set(x, 1, z);
-    obstacle.userData.radius = location.id === "career" ? 3.2 : 2.5;
+
+    const obstacle = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
+    obstacle.position.set(x, terrainHeight(x, z) + 1.1, z);
+    obstacle.userData.radius = location.id === "career" ? 3.25 : 2.55;
     scene.add(obstacle);
     scene.userData.obstacles.push(obstacle);
   }
@@ -618,21 +717,25 @@
   function addMarker(location) {
     const [x, z] = location.position;
     const group = new THREE.Group();
-    group.position.set(x + location.radius * .57, 1.05, z);
+    group.position.set(x + location.radius * .56, terrainHeight(x + location.radius * .56, z), z - .55);
     group.userData.locationId = location.id;
-    const ring = addMesh(new THREE.TorusGeometry(.68, .055, 7, 32), material("#eaf2d7", .3, { emissive: "#8a9e7d", emissiveIntensity: .5 }), 0, 0, 0, group);
-    ring.rotation.x = Math.PI / 2;
-    const inner = addMesh(new THREE.OctahedronGeometry(.27, 0), material("#e27396", .34, { emissive: "#b94a70", emissiveIntensity: .65 }), 0, .1, 0, group);
-    inner.rotation.set(.3, .4, .2);
-    const beam = addMesh(new THREE.CylinderGeometry(.012, .09, 1.35, 7), new THREE.MeshBasicMaterial({ color: "#b3dee2", transparent: true, opacity: .28 }), 0, -.05, 0, group);
-    beam.position.y = .76;
+    const wood = material("#5b4934", .96);
+    const board = material("#786548", .95);
+    addMesh(new THREE.CylinderGeometry(.075, .11, 1.6, 8), wood, 0, .8, 0, group);
+    addMesh(new THREE.BoxGeometry(.88, .86, .13), board, 0, 1.15, .02, group);
+    addMesh(new THREE.BoxGeometry(.1, .96, .17), wood, -.4, 1.15, .03, group);
+    addMesh(new THREE.BoxGeometry(.1, .96, .17), wood, .4, 1.15, .03, group);
+    addMesh(new THREE.BoxGeometry(.94, .1, .17), wood, 0, .73, .03, group);
+    addMesh(new THREE.BoxGeometry(.94, .1, .17), wood, 0, 1.57, .03, group);
+    const badge = addMesh(new THREE.CircleGeometry(.17, 12), material("#ac9c76", .87), 0, 1.17, .105, group);
+    badge.rotation.x = -.08;
     scene.add(group);
     markerObjects.push(group);
   }
 
   function addBridges() {
-    const deckMaterial = material("#9d987e", .88);
-    const railMaterial = material("#716f5d", .83);
+    const pathMaterials = ["#554e3d", "#625945", "#4e4a3c"].map((color) => material(color, 1));
+    const edgeStone = material("#77776a", .96);
     for (let i = 0; i < locations.length; i++) {
       const start = locations[i];
       const end = locations[(i + 1) % locations.length];
@@ -641,39 +744,35 @@
       const length = Math.hypot(dx, dz);
       const ux = dx / length, uz = dz / length;
       const nx = -uz, nz = ux;
-      const begin = start.radius * .77, finish = length - end.radius * .77;
+      const begin = start.radius * .82, finish = length - end.radius * .82;
       const span = finish - begin;
-      const pieces = Math.max(2, Math.ceil(span / 1.25));
+      const pieces = Math.max(2, Math.ceil(span / 1.15));
       for (let tile = 0; tile < pieces; tile++) {
         const distance = begin + (tile + .5) / pieces * span;
         const px = sx + ux * distance, pz = sz + uz * distance;
-        const y = .25 + Math.sin(distance / length * Math.PI) * .4;
-        const plank = addMesh(new THREE.BoxGeometry(span / pieces + .08, .18, 2.15), deckMaterial, px, y, pz);
-        plank.rotation.y = Math.atan2(ux, uz);
-        if (tile % 2 === 0) {
-          for (const side of [-1, 1]) {
-            const rail = addMesh(new THREE.BoxGeometry(span / pieces * 1.04, .12, .12), railMaterial, px + nx * side * 1.05, y + .42, pz + nz * side * 1.05);
-            rail.rotation.y = plank.rotation.y;
-          }
+        const yaw = Math.atan2(ux, uz);
+        const tileLength = span / pieces + .07;
+        addMesh(new THREE.BoxGeometry(2.55, .035, tileLength), pathMaterials[i % pathMaterials.length], px, terrainHeight(px, pz) + .035, pz).rotation.y = yaw;
+        if (tile % 2 === 0) for (const side of [-1, 1]) {
+          const stoneX = px + nx * side * 1.42;
+          const stoneZ = pz + nz * side * 1.42;
+          const stone = addMesh(new THREE.DodecahedronGeometry(.19, 0), edgeStone, stoneX, terrainHeight(stoneX, stoneZ) + .08, stoneZ);
+          stone.scale.set(1, .48 + (tile % 3) * .1, .78);
+          stone.rotation.y = yaw + (side * .2);
         }
-      }
-      for (let support = 0; support < 3; support++) {
-        const distance = begin + span * (support + 1) / 4;
-        const px = sx + ux * distance, pz = sz + uz * distance;
-        addMesh(new THREE.CylinderGeometry(.11, .18, 3 + Math.sin(distance) * .3, 6), material("#535c50", .96), px, -1.45, pz);
       }
     }
   }
 
   function addDistantMountains() {
-    const palette = ["#80958c", "#8fa69b", "#71877f"];
+    const palette = ["#718278", "#829086", "#66766c"];
     const count = compact ? 12 : 18;
     for (let i = 0; i < count; i++) {
       const angle = i / count * Math.PI * 2 + .13;
-      const distance = 54 + (i % 4) * 4.2;
-      const height = 13 + (i * 7 % 13);
-      const radius = 5.5 + (i * 3 % 5);
-      const geometry = new THREE.ConeGeometry(radius, height, 7, 3);
+      const distance = 55 + (i % 4) * 4.2;
+      const height = 17 + (i * 7 % 15);
+      const radius = 9 + (i * 3 % 7);
+      const geometry = new THREE.ConeGeometry(radius, height, 12, 4);
       const vertices = geometry.attributes.position;
       for (let vertex = 0; vertex < vertices.count; vertex++) {
         const y = vertices.getY(vertex);
@@ -684,162 +783,190 @@
       }
       geometry.computeVertexNormals();
       const peak = addMesh(geometry, material(palette[i % palette.length], 1), Math.cos(angle) * distance, -3 + height / 2, Math.sin(angle) * distance);
-      peak.material.flatShading = true;
-    }
-  }
-
-  function addCloudBelt() {
-    const cloudMaterial = new THREE.MeshStandardMaterial({ color: "#edf0e4", transparent: true, opacity: .36, roughness: 1, depthWrite: false });
-    const count = compact ? 5 : 9;
-    for (let i = 0; i < count; i++) {
-      const cloud = new THREE.Group();
-      const angle = i / count * Math.PI * 2;
-      const radius = 35 + (i % 3) * 5;
-      cloud.position.set(Math.cos(angle) * radius, -2 + (i % 4) * 2.3, Math.sin(angle) * radius);
-      const puffCount = 3 + (i % 3);
-      for (let puff = 0; puff < puffCount; puff++) {
-        const puffMesh = addMesh(new THREE.SphereGeometry(1, 10, 7), cloudMaterial, (puff - puffCount / 2) * 1.1, Math.sin(puff * 3) * .2, Math.cos(puff * 2) * .65, cloud);
-        puffMesh.scale.set(1.8 + (puff % 2) * .6, .48 + (puff % 2) * .18, .75);
-      }
-      cloud.userData.phase = angle;
-      clouds.push(cloud);
-      scene.add(cloud);
+      peak.scale.set(1.15, 1, 1);
     }
   }
 
   function addAmbientParticles() {
-    const count = reducedMotion ? 30 : compact ? 70 : 150;
+    const count = reducedMotion ? 12 : compact ? 20 : 34;
     particlePositions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      particlePositions[i * 3] = (Math.random() - .5) * 70;
-      particlePositions[i * 3 + 1] = Math.random() * 17 - 1;
-      particlePositions[i * 3 + 2] = (Math.random() - .5) * 70;
+      particlePositions[i * 3] = (Math.random() - .5) * 46;
+      particlePositions[i * 3 + 1] = Math.random() * 11 + .3;
+      particlePositions[i * 3 + 2] = (Math.random() - .5) * 46;
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-    particles = new THREE.Points(geometry, new THREE.PointsMaterial({ color: "#f2d6df", size: compact ? .065 : .075, transparent: true, opacity: .62, sizeAttenuation: true, depthWrite: false }));
+    particles = new THREE.Points(geometry, new THREE.PointsMaterial({ color: "#d4c9a8", size: compact ? .025 : .032, transparent: true, opacity: .22, sizeAttenuation: true, depthWrite: false }));
     scene.add(particles);
   }
 
   function addPlayer() {
     player = new THREE.Group();
-    const armor = material("#783b55", .58, { metalness: .14, emissive: "#26121d", emissiveIntensity: .12 });
-    const lacquer = material("#402b38", .45, { metalness: .26 });
-    const silk = material("#ad6377", .82);
-    const gold = material("#d8bc83", .42, { metalness: .38 });
-    const skin = material("#d8b79f", .83);
-    const hair = material("#29222c", .48);
-    const boots = material("#383841", .68);
-    const steel = material("#d8e2e1", .22, { metalness: .86 });
+    const armor = material("#303b3b", .48, { metalness: .48 });
+    const ironEdge = material("#59605a", .39, { metalness: .58 });
+    const lacquer = material("#252e30", .36, { metalness: .52 });
+    const cord = material("#743b36", .86);
+    const cloth = material("#414744", .97);
+    const hakama = material("#343c37", .98);
+    const skin = material("#c99e85", .91);
+    const hair = material("#20211f", .48);
+    const tie = material("#763f37", .86);
+    const boots = material("#40382f", .94);
+    const steel = material("#aeb6b2", .27, { metalness: .84 });
+    const brass = material("#82704c", .46, { metalness: .55 });
 
-    const hakama = addMesh(new THREE.ConeGeometry(.5, .82, 8, 1), armor, 0, .66, -.015, player);
-    hakama.scale.set(1, 1, .88);
-    addMesh(new THREE.CapsuleGeometry(.26, .48, 4, 8), silk, 0, 1.19, 0, player);
-    addMesh(new THREE.TorusGeometry(.32, .07, 7, 24), gold, 0, 1.02, 0, player).rotation.x = Math.PI / 2;
-    addMesh(new THREE.TorusGeometry(.34, .035, 6, 24), armor, 0, 1.12, 0, player).rotation.x = Math.PI / 2;
-    addMesh(new THREE.DodecahedronGeometry(.28, 0), lacquer, 0, 1.32, .19, player).scale.set(1.14, 1.05, .38);
-    addMesh(new THREE.BoxGeometry(.075, .32, .035), gold, 0, 1.31, .3, player);
-    addMesh(new THREE.CylinderGeometry(.09, .1, .16, 8), skin, 0, 1.55, 0, player);
-    addMesh(new THREE.SphereGeometry(.235, 14, 10), skin, 0, 1.82, .015, player);
+    const addCord = (start, end, radius = .018, mat = cord) => {
+      const from = new THREE.Vector3(...start), to = new THREE.Vector3(...end);
+      const direction = new THREE.Vector3().subVectors(to, from);
+      const cordMesh = addMesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 6), mat, 0, 0, 0, player);
+      cordMesh.position.copy(from).add(to).multiplyScalar(.5);
+      cordMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+      return cordMesh;
+    };
 
-    const hairCap = addMesh(new THREE.SphereGeometry(.255, 14, 10), hair, 0, 1.96, -.035, player);
-    hairCap.scale.set(1.05, .64, 1.08);
-    addMesh(new THREE.SphereGeometry(.145, 10, 8), hair, 0, 2.12, -.17, player);
-    const ponytail = addMesh(new THREE.CapsuleGeometry(.095, .38, 4, 7), hair, 0, 1.76, -.25, player);
-    ponytail.rotation.x = -.24;
+    addMesh(new THREE.CapsuleGeometry(.23, .42, 4, 10), cloth, 0, 1.27, 0, player);
     for (const side of [-1, 1]) {
-      const lock = addMesh(new THREE.CapsuleGeometry(.06, .24, 3, 6), hair, side * .19, 1.79, .015, player);
-      lock.rotation.z = side * .2;
-      const shoulder = addMesh(new THREE.SphereGeometry(.2, 10, 8), lacquer, side * .34, 1.48, .015, player);
-      shoulder.scale.set(1.35, .64, 1.12);
-      const sleeve = addMesh(new THREE.CapsuleGeometry(.105, .35, 4, 6), silk, side * .43, 1.17, .035, player);
-      sleeve.rotation.z = side * -.37;
-      addMesh(new THREE.SphereGeometry(.095, 8, 6), skin, side * .55, .87, .15, player);
-      const guard = addMesh(new THREE.BoxGeometry(.24, .1, .27), armor, side * .34, 1.61, .02, player);
-      guard.rotation.z = side * -.14;
-      addMesh(new THREE.BoxGeometry(.2, .045, .27), gold, side * .34, 1.57, .03, player);
+      const leg = addMesh(new THREE.CylinderGeometry(.17, .23, .82, 10), hakama, side * .17, .57, 0, player);
+      leg.rotation.z = side * -.035;
+      addMesh(new THREE.CylinderGeometry(.12, .16, .39, 9), lacquer, side * .17, .235, .035, player);
+      addMesh(new THREE.BoxGeometry(.25, .09, .34), boots, side * .17, .075, .13, player);
+      addMesh(new THREE.BoxGeometry(.2, .035, .055), tie, side * .17, .13, .29, player);
     }
-    addMesh(new THREE.TorusGeometry(.235, .028, 6, 24), silk, 0, 1.9, .015, player).rotation.x = Math.PI / 2;
+    for (let pleat = -2; pleat <= 2; pleat++) {
+      addMesh(new THREE.BoxGeometry(.018, .57, .022), cloth, pleat * .12, .55, .205, player);
+    }
+
+    addMesh(new THREE.BoxGeometry(.64, .12, .46), tie, 0, 1.015, 0, player);
+    addMesh(new THREE.BoxGeometry(.16, .14, .06), brass, 0, 1.015, .25, player);
+    addMesh(new THREE.CapsuleGeometry(.28, .43, 4, 10), armor, 0, 1.31, .045, player);
+    for (let row = 0; row < 4; row++) {
+      const y = 1.15 + row * .13;
+      for (let column = -1; column <= 1; column++) {
+        const x = column * .125;
+        const plate = addMesh(new THREE.CapsuleGeometry(.058, .075, 3, 6), row % 2 ? lacquer : ironEdge, x, y, .29 + (1 - Math.abs(column) * .35) * .045, player);
+        plate.scale.set(1, .82, .48);
+      }
+      const direction = row % 2 ? -1 : 1;
+      addCord([-0.21, y - .025, .335], [direction * .21, y + .035, .335], .012);
+    }
+    for (let panel = -2; panel <= 2; panel++) {
+      const x = panel * .145;
+      const skirtPlate = addMesh(new THREE.CapsuleGeometry(.07, .24, 3, 6), panel % 2 ? lacquer : armor, x, .79, .275, player);
+      skirtPlate.scale.set(.84, 1, .55);
+      addMesh(new THREE.BoxGeometry(.018, .28, .018), cord, x, .79, .31, player);
+    }
+    addMesh(new THREE.BoxGeometry(.15, .36, .045), cloth, -.09, 1.47, .25, player).rotation.z = -.26;
+    addMesh(new THREE.BoxGeometry(.15, .36, .045), cloth, .09, 1.47, .25, player).rotation.z = .26;
 
     for (const side of [-1, 1]) {
-      const leg = addMesh(new THREE.CapsuleGeometry(.105, .42, 3, 6), boots, side * .16, .3, .015, player);
-      leg.rotation.z = side * -.045;
-      addMesh(new THREE.BoxGeometry(.24, .15, .35), lacquer, side * .16, .1, .11, player);
-      addMesh(new THREE.BoxGeometry(.13, .23, .045), gold, side * .16, .34, .13, player);
+      const upperArm = addMesh(new THREE.CapsuleGeometry(.12, .25, 4, 8), cloth, side * .34, 1.35, 0, player);
+      upperArm.rotation.z = side * -.32;
+      const sleeve = addMesh(new THREE.CylinderGeometry(.11, .15, .39, 10), cloth, side * .43, 1.11, .04, player);
+      sleeve.rotation.z = side * -.27;
+      const forearmGuard = addMesh(new THREE.CylinderGeometry(.12, .14, .3, 8), lacquer, side * .48, .99, .1, player);
+      forearmGuard.rotation.z = side * -.3;
+      addMesh(new THREE.SphereGeometry(.08, 12, 9), skin, side * .53, .83, .18, player);
+
+      const shoulder = addMesh(new THREE.SphereGeometry(.205, 14, 10), armor, side * .32, 1.55, .005, player);
+      shoulder.scale.set(1.22, 1.05, .57);
+      for (let row = 0; row < 3; row++) {
+        const plate = addMesh(new THREE.BoxGeometry(.33 - row * .025, .065, .17), row % 2 ? lacquer : ironEdge, side * .32, 1.64 - row * .095, .105, player);
+        plate.rotation.z = side * -.08;
+      }
+      for (let row = 0; row < 3; row++) {
+        addCord([side * .2, 1.61 - row * .095, .205], [side * .44, 1.56 - row * .095, .205], .012);
+      }
     }
+
+    addMesh(new THREE.CylinderGeometry(.075, .09, .18, 10), skin, 0, 1.61, 0, player);
+    const face = addMesh(new THREE.SphereGeometry(.175, 18, 14), skin, 0, 1.86, .025, player);
+    face.scale.set(.94, 1.08, .92);
+    for (const side of [-1, 1]) {
+      addMesh(new THREE.SphereGeometry(.014, 8, 6), hair, side * .058, 1.88, .184, player);
+      const lock = addMesh(new THREE.CapsuleGeometry(.04, .22, 3, 7), hair, side * .16, 1.73, .025, player);
+      lock.rotation.z = side * .14;
+    }
+    addMesh(new THREE.SphereGeometry(.018, 8, 6), skin, 0, 1.81, .195, player).scale.set(.8, 1.25, 1);
+    addMesh(new THREE.BoxGeometry(.045, .01, .012), material("#795347", .94), 0, 1.75, .188, player);
+
+    const braid = addMesh(new THREE.CapsuleGeometry(.065, .62, 5, 8), hair, 0, 1.4, -.23, player);
+    braid.rotation.x = -.12;
+    addMesh(new THREE.TorusGeometry(.077, .018, 5, 14), tie, 0, 1.85, -.22, player).rotation.x = Math.PI / 2;
+    const helmet = addMesh(new THREE.SphereGeometry(.22, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), lacquer, 0, 2.005, -.01, player);
+    helmet.scale.set(1.02, .9, 1.04);
+    addMesh(new THREE.CylinderGeometry(.25, .265, .055, 16), ironEdge, 0, 1.99, 0, player);
+    addMesh(new THREE.BoxGeometry(.52, .07, .18), lacquer, 0, 1.99, .14, player);
+    for (let rib = -2; rib <= 2; rib++) {
+      const strip = addMesh(new THREE.BoxGeometry(.022, .18, .027), ironEdge, rib * .075, 2.1, .17 - Math.abs(rib) * .022, player);
+      strip.rotation.z = rib * -.12;
+    }
+    for (let layer = 0; layer < 3; layer++) {
+      const neckGuard = addMesh(new THREE.BoxGeometry(.4 - layer * .035, .075, .11), lacquer, 0, 1.82 - layer * .075, -.16, player);
+      neckGuard.rotation.x = -.12;
+    }
+    const crest = addMesh(new THREE.TorusGeometry(.13, .023, 7, 20, Math.PI * 1.3), brass, 0, 2.21, .15, player);
+    crest.rotation.z = -.18;
+    addMesh(new THREE.SphereGeometry(.038, 9, 7), brass, 0, 2.07, .2, player);
 
     const scabbard = new THREE.Group();
-    scabbard.position.set(-.31, .72, -.07);
+    scabbard.position.set(-.32, .74, -.08);
     scabbard.rotation.z = .31;
     player.add(scabbard);
-    addMesh(new THREE.CapsuleGeometry(.052, .68, 4, 7), lacquer, 0, 0, 0, scabbard);
-    addMesh(new THREE.ConeGeometry(.055, .15, 7), gold, 0, -.4, 0, scabbard);
-    addMesh(new THREE.TorusGeometry(.059, .018, 5, 12), gold, 0, .28, 0, scabbard).rotation.x = Math.PI / 2;
+    addMesh(new THREE.CapsuleGeometry(.043, .76, 5, 8), lacquer, 0, 0, 0, scabbard);
+    addMesh(new THREE.ConeGeometry(.046, .13, 8), brass, 0, -.43, 0, scabbard);
+    addMesh(new THREE.TorusGeometry(.05, .012, 5, 12), brass, 0, .35, 0, scabbard).rotation.x = Math.PI / 2;
+    addMesh(new THREE.TorusGeometry(.05, .012, 5, 12), brass, 0, -.26, 0, scabbard).rotation.x = Math.PI / 2;
 
     samuraiSword = new THREE.Group();
-    samuraiSword.position.set(.55, .83, .2);
+    samuraiSword.position.set(.55, .84, .2);
     samuraiSword.rotation.z = -.62;
     player.add(samuraiSword);
-    addMesh(new THREE.CylinderGeometry(.043, .05, .3, 7), lacquer, 0, .1, 0, samuraiSword);
-    for (let wrap = 0; wrap < 3; wrap++) {
-      addMesh(new THREE.TorusGeometry(.047, .012, 5, 12), gold, 0, .04 + wrap * .07, 0, samuraiSword).rotation.x = Math.PI / 2;
+    addMesh(new THREE.CylinderGeometry(.035, .039, .34, 9), lacquer, 0, .1, 0, samuraiSword);
+    for (let wrap = 0; wrap < 6; wrap++) {
+      const braidWrap = addMesh(new THREE.TorusGeometry(.041, .008, 5, 12), tie, 0, -.045 + wrap * .055, 0, samuraiSword);
+      braidWrap.rotation.x = Math.PI / 2;
     }
-    addMesh(new THREE.SphereGeometry(.055, 8, 6), gold, 0, -.07, 0, samuraiSword);
-    addMesh(new THREE.BoxGeometry(.25, .055, .1), gold, 0, .27, 0, samuraiSword);
+    addMesh(new THREE.SphereGeometry(.04, 9, 7), brass, 0, -.085, 0, samuraiSword);
+    const guard = addMesh(new THREE.TorusGeometry(.105, .015, 6, 20), ironEdge, 0, .29, 0, samuraiSword);
+    guard.rotation.x = Math.PI / 2;
+    addMesh(new THREE.CylinderGeometry(.105, .105, .025, 16), lacquer, 0, .29, 0, samuraiSword);
     const bladeShape = new THREE.Shape();
-    bladeShape.moveTo(-.065, .3);
-    bladeShape.lineTo(-.12, .42);
-    bladeShape.lineTo(-.055, 1.08);
-    bladeShape.quadraticCurveTo(-.025, 1.2, .07, 1.31);
-    bladeShape.quadraticCurveTo(.045, 1.17, .045, 1.05);
-    bladeShape.lineTo(.075, .42);
-    bladeShape.lineTo(.055, .3);
+    bladeShape.moveTo(-.035, .31);
+    bladeShape.lineTo(-.045, .4);
+    bladeShape.quadraticCurveTo(-.015, .78, .045, 1.13);
+    bladeShape.quadraticCurveTo(.063, 1.23, .09, 1.3);
+    bladeShape.quadraticCurveTo(.063, 1.17, .045, 1.09);
+    bladeShape.lineTo(.012, .4);
+    bladeShape.lineTo(.015, .31);
     bladeShape.closePath();
-    const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: .035, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: .009, bevelThickness: .008 });
-    addMesh(bladeGeometry, steel, 0, 0, -.018, samuraiSword);
-    const bladeLight = new THREE.PointLight("#cae7e5", .35, 2, 2);
-    bladeLight.position.set(0, .95, .08);
-    samuraiSword.add(bladeLight);
+    const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: .022, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .006, bevelThickness: .004 });
+    addMesh(bladeGeometry, steel, 0, 0, -.011, samuraiSword);
 
-    player.position.set(0, heightOnIsland(locationById.home, 0, 5.3), 5.3);
+    player.position.set(0, terrainHeight(0, 5.3), 5.3);
     scene.add(player);
   }
 
-  function pointSegmentDistance(px, pz, ax, az, bx, bz) {
-    const dx = bx - ax, dz = bz - az;
-    const lengthSquared = dx * dx + dz * dz;
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lengthSquared));
-    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
-  }
-
   function isWalkable(x, z) {
-    if (locations.some((location) => Math.hypot(x - location.position[0], z - location.position[1]) < location.radius - .18)) return true;
-    for (let index = 0; index < locations.length; index++) {
-      const a = locations[index], b = locations[(index + 1) % locations.length];
-      if (pointSegmentDistance(x, z, a.position[0], a.position[1], b.position[0], b.position[1]) < 1.15) return true;
-    }
-    return false;
+    return Math.hypot(x, z) < 38;
   }
 
   function groundHeight(x, z) {
-    for (const location of locations) {
-      if (Math.hypot(x - location.position[0], z - location.position[1]) <= location.radius) return heightOnIsland(location, x, z);
-    }
-    return .65;
+    return terrainHeight(x, z);
   }
 
   function createSlashEffect() {
     if (!player) return;
     slashEffect = new THREE.Group();
     slashEffect.position.set(.04, 1.08, .72);
-    const arcMaterial = new THREE.MeshBasicMaterial({ color: "#f6d4e5", transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false });
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(.82, .045, 7, 36, Math.PI * 1.25), arcMaterial);
+    const arcMaterial = new THREE.MeshBasicMaterial({ color: "#d6ddd8", transparent: true, opacity: .56, side: THREE.DoubleSide, depthWrite: false });
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(.82, .022, 5, 32, Math.PI * 1.15), arcMaterial);
     arc.rotation.z = -.45;
     slashEffect.add(arc);
-    const glintMaterial = new THREE.MeshBasicMaterial({ color: "#d8fbf4", transparent: true, opacity: .86, depthWrite: false });
-    for (let i = 0; i < 3; i++) {
-      const glint = new THREE.Mesh(new THREE.OctahedronGeometry(.075 + i * .018, 0), glintMaterial);
-      glint.position.set((i - 1) * .47, .12 + (i % 2) * .22, .01);
+    const glintMaterial = new THREE.MeshBasicMaterial({ color: "#ece9da", transparent: true, opacity: .64, depthWrite: false });
+    for (let i = 0; i < 2; i++) {
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(.024 + i * .006, 6, 5), glintMaterial);
+      glint.position.set((i ? 1 : -1) * .35, .12 + i * .16, .01);
       slashEffect.add(glint);
     }
     player.add(slashEffect);
@@ -884,10 +1011,9 @@
         slashSequence.barrierHit = true;
       }
       if (questBarrierMesh && progress >= .42) {
-        const fracture = Math.min(1, (progress - .42) / .34);
-        questBarrierMesh.scale.setScalar(1 + fracture * .75);
-        questBarrierMesh.material.opacity = .3 * (1 - fracture);
-        questBarrierMesh.rotation.y += delta * 7;
+        const opening = Math.min(1, (progress - .42) / .4);
+        questBarrierMesh.rotation.y = -opening * Math.PI * .48;
+        questBarrierMesh.position.x = -opening * .34;
       }
       if (progress >= 1) {
         if (questBarrierMesh) {
@@ -962,7 +1088,7 @@
       const sealedQuest = near.location.id === "projects" && !questUnlocked;
       prompt.hidden = false;
       byId("promptName").textContent = near.location.label.toUpperCase();
-      byId("promptVerb").textContent = sealedQuest ? "UNLOCK PROJECTS" : "OPEN SECTION";
+      byId("promptVerb").textContent = sealedQuest ? "OPEN PROJECTS GATE" : "OPEN SECTION";
       byId("interactionButton").textContent = sealedQuest ? "Strike" : "Open";
     } else prompt.hidden = true;
   }
@@ -1020,7 +1146,7 @@
 
   async function initialize() {
     try {
-      setLoading(8, "Preparing the islands…");
+      setLoading(8, "Preparing the mountain valley…");
       THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
       if (!window.WebGLRenderingContext) throw new Error("WebGL is not available in this browser.");
       renderer = new THREE.WebGLRenderer({ canvas: byId("world"), antialias: !compact, alpha: false, powerPreference: "high-performance" });
@@ -1030,32 +1156,27 @@
       renderer.shadowMap.enabled = !compact;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       scene = new THREE.Scene();
-      scene.background = new THREE.Color("#afc1b7");
-      scene.fog = new THREE.Fog("#afc1b7", 47, 98);
+      scene.background = new THREE.Color("#b8c3b7");
+      scene.fog = new THREE.Fog("#b8c3b7", 44, 96);
       scene.userData.obstacles = [];
       camera = new THREE.PerspectiveCamera(43, window.innerWidth / window.innerHeight, .1, 180);
       clock = new THREE.Clock();
-      scene.add(new THREE.HemisphereLight("#f1e8d4", "#43564b", 2.05));
-      const sun = new THREE.DirectionalLight("#f5d6bf", 2.7);
-      sun.position.set(-18, 31, 16);
+      scene.add(new THREE.HemisphereLight("#e8eee1", "#354239", 1.55));
+      const sun = new THREE.DirectionalLight("#fff0d5", 3.05);
+      sun.position.set(-24, 38, 22);
       sun.castShadow = !compact;
-      sun.shadow.mapSize.set(1024, 1024);
-      sun.shadow.camera.left = -35; sun.shadow.camera.right = 35; sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
+      sun.shadow.mapSize.set(compact ? 512 : 2048, compact ? 512 : 2048);
+      sun.shadow.camera.left = -42; sun.shadow.camera.right = 42; sun.shadow.camera.top = 42; sun.shadow.camera.bottom = -42;
       scene.add(sun);
-      const roseLight = new THREE.PointLight("#e27396", compact ? 1.7 : 2.6, 26, 2);
-      roseLight.position.set(0, 7, 0); scene.add(roseLight);
-      const waterLight = new THREE.PointLight("#80cbd0", 2, 30, 2);
-      waterLight.position.set(-21, 7, 11); scene.add(waterLight);
-      const lavenderLight = new THREE.PointLight("#d5a9ca", 1.35, 24, 2);
-      lavenderLight.position.set(21, 5, 10); scene.add(lavenderLight);
 
-      setLoading(18, "Laying the sky paths…");
+      setLoading(18, "Setting the mountain valley…");
+      addWorldGround();
       addDistantMountains();
       addBridges();
-      setLoading(32, "Shaping the floating gardens…");
-      locations.forEach(addIsland);
+      setLoading(32, "Winding paths through the forest…");
+      locations.forEach(addLocationClearing);
+      addForest({ position: [0, 0], radius: 50 }, 17);
       setLoading(67, "Building the landmarks…");
-      addCloudBelt();
       addAmbientParticles();
       addPlayer();
       loadNearbyLandmarks();
@@ -1085,25 +1206,13 @@
     const delta = Math.min(clock.getDelta(), .05);
     const elapsed = clock.elapsedTime;
     if (!reducedMotion) {
-      clouds.forEach((cloud, index) => {
-        cloud.position.x += Math.sin(elapsed * .045 + cloud.userData.phase) * delta * .22;
-        cloud.position.z += Math.cos(elapsed * .035 + cloud.userData.phase) * delta * .15;
-      });
       if (particles) {
         const positions = particles.geometry.attributes.position;
         for (let i = 0; i < positions.count; i++) {
-          const y = positions.getY(i) + delta * (.12 + (i % 4) * .025);
-          positions.setY(i, y > 17 ? -1 : y);
+          const y = positions.getY(i) - delta * (.035 + (i % 4) * .012);
+          positions.setY(i, y < .12 ? 9 + (i % 5) * .55 : y);
         }
         positions.needsUpdate = true;
-      }
-      markerObjects.forEach((marker, index) => {
-        marker.children[0].rotation.z = Math.sin(elapsed * 1.3 + index) * .1;
-        marker.children[1].rotation.y += delta * .45;
-      });
-      if (questBarrierMesh && !slashSequence) {
-        questBarrierMesh.rotation.y += delta * .18;
-        questBarrierMesh.material.opacity = .17 + Math.sin(elapsed * 1.8) * .035;
       }
     }
     updatePlayer(delta, elapsed);
