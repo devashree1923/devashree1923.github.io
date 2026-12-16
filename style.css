@@ -178,13 +178,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--aqua); outline-
   .welcome-card { max-width: 500px; }
 }
 @media (max-width: 640px) {
-  .topbar { min-height: 68px; padding: 12px 16px; }
-  .wordmark { gap: 8px; font-size: 9px; }
-  .wordmark-seal { width: 32px; height: 32px; }
+  .topbar { min-height: 68px; padding: 12px 12px; gap: 8px; }
+  .wordmark { gap: 7px; font-size: 8px; letter-spacing: .14em; }
+  .wordmark-seal { width: 30px; height: 30px; }
   .primary-nav { gap: 1px; }
-  .nav-button { width: 34px; height: 36px; overflow: hidden; gap: 0; padding: 0; color: transparent; font-size: 0; }
+  .nav-button { width: 30px; height: 36px; overflow: hidden; gap: 0; padding: 0; color: transparent; font-size: 0; }
   .nav-button > span { color: var(--aqua); font-size: 17px; }
-  .resume-link { width: 38px; }
+  .resume-link { width: 34px; }
   .skip-link { display: none; }
   .player-hud { top: 83px; left: 17px; gap: 13px; }
   .progress-wrap { width: 112px; }

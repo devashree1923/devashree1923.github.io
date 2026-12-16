@@ -7,15 +7,15 @@ window.PORTFOLIO_DATA = {
     email: "devashree.pravakar05@gmail.com",
     linkedin: "https://www.linkedin.com/in/devashree-pravakar/",
     github: "https://github.com/devashree1923",
-    resume: "./Devashree_Pravakar_Resume.pdf"
+    resume: "https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk"
   },
   locations: [
-    { id: "home", number: "01", title: "The High Garden", label: "Home", glyph: "✳", position: [0, 0], radius: 8.2, color: "#718d70" },
-    { id: "origin", number: "02", title: "The Archive of Origins", label: "About", glyph: "⌂", position: [0, -23], radius: 7.8, color: "#718b83" },
-    { id: "career", number: "03", title: "The Meridian District", label: "Experience", glyph: "⌑", position: [22, -14], radius: 8.1, color: "#829081" },
-    { id: "projects", number: "04", title: "The Quest Archipelago", label: "Projects", glyph: "✧", position: [22, 12], radius: 7.7, color: "#78958e" },
-    { id: "skills", number: "05", title: "The Quieting Temple", label: "Skills & achievements", glyph: "◇", position: [0, 24], radius: 8.1, color: "#78876d" },
-    { id: "contact", number: "06", title: "The Farwater Gate", label: "Contact", glyph: "◎", position: [-22, 12], radius: 7.8, color: "#718d8a" }
+    { id: "home", number: "01", title: "Home", label: "Home", glyph: "✳", position: [0, 0], radius: 8.2, color: "#718d70" },
+    { id: "origin", number: "02", title: "About & Education", label: "About", glyph: "⌂", position: [0, -23], radius: 7.8, color: "#718b83" },
+    { id: "career", number: "03", title: "Experience", label: "Experience", glyph: "⌑", position: [22, -14], radius: 8.1, color: "#829081" },
+    { id: "projects", number: "04", title: "Projects", label: "Projects", glyph: "✧", position: [22, 12], radius: 7.7, color: "#78958e" },
+    { id: "skills", number: "05", title: "Skills & Achievements", label: "Skills & achievements", glyph: "◇", position: [0, 24], radius: 8.1, color: "#78876d" },
+    { id: "contact", number: "06", title: "Contact", label: "Contact", glyph: "◎", position: [-22, 12], radius: 7.8, color: "#718d8a" }
   ],
   education: {
     degree: "B.Tech Computer Science and Engineering",
@@ -71,40 +71,44 @@ window.PORTFOLIO_DATA = {
     {
       title: "Automatic Summarization of Surgical Videos",
       category: "Research project",
-      description: "",
-      technologies: [],
-      problem: "",
-      contributions: [],
+      description: "Developed MSCleanSumm to turn long surgical recordings into concise key-frame summaries, helping clinicians review procedure footage more efficiently.",
+      technologies: ["YOLOv9", "Canny edge detection", "Gaussian Mixture Models", "Davies-Bouldin Index"],
+      problem: "Surgical recordings are lengthy and time-consuming for medical professionals to review and analyze.",
+      contributions: [
+        "Used YOLOv9 to detect surgical instruments (0.985 accuracy), Canny edge detection to flag noisy or blurry frames, blood-percentage analysis to estimate surgical activity, and a model to filter out-of-body frames.",
+        "Selected up to N key frames with Gaussian Mixture Model clustering, using the Davies-Bouldin Index to identify a suitable cluster count.",
+        "In summarization experiments without the cleaning stages, achieved F1-measures of 54.9% on SumMe and 52.7% on TVSum."
+      ],
       github: "",
       demo: ""
     },
     {
       title: "Endometrial Cancer Detection Using Pipelle Biopsies",
       category: "Computer vision",
-      description: "Built a histopathological image-classification pipeline, including biopsy-patch preprocessing, class-imbalance handling, and model evaluation.",
+      description: "Built a Python and OpenCV image-classification pipeline to detect uterine cancer in histopathological images from uterine Pipelle biopsy samples.",
       technologies: ["Python", "OpenCV"],
-      problem: "",
-      contributions: [],
+      problem: "Identify uterine cancer from histopathological Pipelle biopsy images.",
+      contributions: ["Preprocessed biopsy image patches and handled class imbalance.", "Evaluated the image-classification pipeline."],
       github: "",
       demo: ""
     },
     {
       title: "Fuzzy Logic E-Commerce Price Comparison",
       category: "Data & product discovery",
-      description: "Developed a Streamlit app that uses fuzzy matching and rate-aware scraping to normalize product listings across stores and surface price drops.",
+      description: "Created a Streamlit price-comparison app that matches products across e-commerce stores and surfaces price drops despite inconsistent listings.",
       technologies: ["Streamlit", "Fuzzy matching", "Rate-aware scraping"],
-      problem: "",
-      contributions: [],
+      problem: "Compare product prices across stores when product listings use inconsistent names and descriptions.",
+      contributions: ["Used fuzzy matching to normalize comparable listings.", "Applied rate-aware scraping to collect prices and surface price drops."],
       github: "",
       demo: ""
     },
     {
       title: "Nutrition Management & Diet Monitoring System",
       category: "Full-stack application",
-      description: "Created a full-stack web application for calorie tracking, personalized meal planning, and doctor and health-record workflows.",
+      description: "Built a full-stack nutrition application for calorie tracking and personalized meal planning, with workflows for doctors and health records.",
       technologies: ["Full-stack web development"],
-      problem: "",
-      contributions: [],
+      problem: "Support nutrition tracking and meal planning alongside doctor and health-record workflows.",
+      contributions: ["Implemented calorie tracking and personalized meal-planning workflows.", "Included doctor and health-record workflows."],
       github: "",
       demo: ""
     }

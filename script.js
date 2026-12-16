@@ -15,6 +15,12 @@
   let scene;
   let camera;
   let player;
+  let samuraiSword;
+  let slashSequence = null;
+  let slashEffect = null;
+  let slashEffectStarted = 0;
+  let questBarrierMesh = null;
+  let questUnlocked = false;
   let clock;
   let markerObjects = [];
   let clouds = [];
@@ -34,6 +40,7 @@
   try {
     const stored = JSON.parse(localStorage.getItem("devashree-world-discoveries") || "[]");
     if (Array.isArray(stored)) stored.forEach((id) => locationById[id] && discovered.add(id));
+    questUnlocked = localStorage.getItem("devashree-quest-seal-open") === "true";
   } catch (_) { /* Private browsing can disable local storage. */ }
 
   function escapeHtml(value) {
@@ -52,13 +59,13 @@
     byId("progressText").innerHTML = String(count).padStart(2, "0") + " <i>/ 06</i>";
     byId("progressFill").style.width = (count / locations.length * 100) + "%";
     const remaining = locations.find((location) => !discovered.has(location.id));
-    byId("questStatus").textContent = remaining ? "Discover " + remaining.label.toLowerCase() : "All locations discovered";
+    byId("questStatus").textContent = remaining ? "Next: " + remaining.label : "All sections viewed";
     byId("mapNodes").innerHTML = locations.map((location) => {
       const left = Math.max(15, Math.min(85, 50 + location.position[0] / 44 * 70));
       const top = Math.max(13, Math.min(88, 50 + location.position[1] / 47 * 75));
       return '<button class="map-node ' + (discovered.has(location.id) ? "is-found" : "") + '" style="left:' + left + '%;top:' + top + '%" data-action="visit" data-id="' + escapeHtml(location.id) + '" aria-label="Travel to ' + escapeHtml(location.title) + '">' +
       '<span class="map-node-mark">' + escapeHtml(location.glyph) + '</span><span><strong>' + escapeHtml(location.label) + '</strong><small>' +
-      (discovered.has(location.id) ? "Recorded" : "Undiscovered") + '</small></span></button>';
+      (location.id === "projects" && !questUnlocked ? "Access sealed" : discovered.has(location.id) ? "Viewed" : "Available") + '</small></span></button>';
     }).join("");
   }
 
@@ -77,7 +84,7 @@
     discovered.add(id);
     try { localStorage.setItem("devashree-world-discoveries", JSON.stringify([...discovered])); } catch (_) { /* Keep the session usable without storage. */ }
     updateProgress();
-    if (fresh) showToast("LOCATION DISCOVERED · " + location.title.toUpperCase());
+    if (fresh) showToast("SECTION VIEWED · " + location.title.toUpperCase());
   }
 
   function sectionHeading(label) {
@@ -114,38 +121,38 @@
 
   function contentFor(id) {
     if (id === "home") {
-      return '<p class="content-kicker">WORLD 01 · THE HIGH GARDEN</p><h2 id="contentTitle">' + escapeHtml(DATA.profile.name) + '</h2>' +
+      return '<p class="content-kicker">WORLD 01 · HOME</p><h2 id="contentTitle">' + escapeHtml(DATA.profile.name) + '</h2>' +
         '<p class="content-lead">' + escapeHtml(DATA.profile.statement) + '</p><div class="fact-grid">' +
         '<article class="fact-card"><small>Current role</small><strong>Software Developer · BNY</strong></article>' +
         '<article class="fact-card"><small>Starting point</small><strong>VIT Chennai · Computer Science</strong></article></div>' +
-        '<div class="contact-links"><button class="button button-primary" data-action="visit" data-id="origin">Continue the journey ↗</button>' +
+        '<div class="contact-links"><button class="button button-primary" data-action="visit" data-id="origin">About & education ↗</button>' +
         '<a href="' + escapeHtml(DATA.profile.resume) + '" target="_blank" rel="noopener">Open resume ↗</a></div>';
     }
     if (id === "origin") {
       const education = DATA.education;
-      return '<p class="content-kicker">WORLD 02 · BACKGROUND & EDUCATION</p><h2 id="contentTitle">The Archive of Origins</h2>' +
+      return '<p class="content-kicker">WORLD 02 · ABOUT & EDUCATION</p><h2 id="contentTitle">About & Education</h2>' +
         '<p class="content-lead">A foundation in computer science, with a focus on intelligent systems and the engineering beneath them.</p>' +
         '<div class="fact-grid"><article class="fact-card"><small>Education</small><strong>' + escapeHtml(education.degree) + '</strong><p>' + escapeHtml(education.focus) + '</p></article>' +
         '<article class="fact-card"><small>Institution</small><strong>' + escapeHtml(education.institution) + '</strong><p>' + escapeHtml(education.cgpa) + '</p></article></div>' +
         sectionHeading("Areas of curiosity") + tagRow(education.interests);
     }
     if (id === "career") {
-      return '<p class="content-kicker">WORLD 03 · EXPERIENCE</p><h2 id="contentTitle">The Meridian District</h2>' +
+      return '<p class="content-kicker">WORLD 03 · EXPERIENCE</p><h2 id="contentTitle">Experience</h2>' +
         '<p class="content-lead">Teams, systems, and services built across financial technology, developer tools, aviation, and research.</p>' +
         '<div class="record-list">' + experienceMarkup() + '</div>';
     }
     if (id === "projects") {
-      return '<p class="content-kicker">WORLD 04 · SELECTED WORK</p><h2 id="contentTitle">The Quest Archipelago</h2>' +
-        '<p class="content-lead">Each island holds a project. Details and links are shown when available.</p><div class="project-list">' + projectMarkup() + '</div>';
+      return '<p class="content-kicker">WORLD 04 · PROJECTS</p><h2 id="contentTitle">Projects</h2>' +
+        '<p class="content-lead">Selected research and software work across surgical video summarization, medical-image classification, e-commerce price comparison, and nutrition management. Links are shown when available.</p><div class="project-list">' + projectMarkup() + '</div>';
     }
     if (id === "skills") {
-      return '<p class="content-kicker">WORLD 05 · SKILLS & ACHIEVEMENTS</p><h2 id="contentTitle">The Quieting Temple</h2>' +
+      return '<p class="content-kicker">WORLD 05 · SKILLS & ACHIEVEMENTS</p><h2 id="contentTitle">Skills & Achievements</h2>' +
         '<p class="content-lead">A growing toolkit across programming, backend systems, infrastructure, analytics, and intelligent applications.</p>' +
         '<div class="skill-grid">' + DATA.skills.map((group) => '<article class="skill-card"><h3>' + escapeHtml(group.category) + '</h3><p>' + group.items.map(escapeHtml).join(" · ") + '</p></article>').join("") + '</div>' +
         sectionHeading("Milestones") + '<div class="achievement-row">' + DATA.achievements.map((item) => '<span class="achievement">' + escapeHtml(item) + '</span>').join("") + '</div>';
     }
     if (id === "contact") {
-      return '<p class="content-kicker">FINAL DESTINATION · CONTACT</p><h2 id="contentTitle">Let’s build something meaningful.</h2>' +
+      return '<p class="content-kicker">WORLD 06 · CONTACT</p><h2 id="contentTitle">Let’s build something meaningful.</h2>' +
         '<p class="content-lead">Have an opportunity, a project idea, or just want to say hello? I’d be happy to hear from you.</p>' +
         '<div class="contact-links"><a href="mailto:' + escapeHtml(DATA.profile.email) + '">Email Devashree ↗</a>' +
         '<a href="' + escapeHtml(DATA.profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
@@ -184,15 +191,28 @@
   }
 
   function openQuests() {
+    const sectionDetails = {
+      home: "Introduction, current role, and professional focus",
+      origin: "Education, CGPA, and areas of interest",
+      career: "Experience, technical contributions, and impact",
+      projects: "Research and selected project summaries",
+      skills: "Technical skills and achievements",
+      contact: "Email and professional profile links"
+    };
     const questRows = locations.map((location) => {
       const found = discovered.has(location.id);
-      return '<article class="record-card"><span class="record-meta">' + (found ? "JOURNAL RECORDED" : "MAIN QUEST · AVAILABLE") + '</span>' +
-        '<h3>' + escapeHtml(location.title) + '</h3><p>' + (found ? "This part of the journey is in your field notes." : "Travel to this location and discover its story.") + '</p>' +
-        '<div class="contact-links"><button data-action="visit" data-id="' + escapeHtml(location.id) + '">' + (found ? "Review entry ↗" : "Chart a route ↗") + '</button></div></article>';
+      const sealed = location.id === "projects" && !questUnlocked;
+      const status = sealed ? "PROJECTS · ACCESS SEALED" : found ? "SECTION VIEWED" : "SECTION AVAILABLE";
+      const detail = sectionDetails[location.id] || "Portfolio details";
+      const description = sealed ? "Approach the Projects marker and use the sword to open this section." : found ? detail + "." : detail + ". Select to view this section.";
+      const action = sealed ? "Go to Projects ↗" : found ? "Open section ↗" : "View section ↗";
+      return '<article class="record-card"><span class="record-meta">' + status + '</span>' +
+        '<h3>' + escapeHtml(location.title) + '</h3><p>' + description + '</p>' +
+        '<div class="contact-links"><button data-action="visit" data-id="' + escapeHtml(location.id) + '">' + action + '</button></div></article>';
     }).join("");
-    byId("contentBody").innerHTML = '<p class="content-kicker">QUEST LOG · ' + String(discovered.size).padStart(2, "0") + ' / 06 RECORDED</p><h2 id="contentTitle">The journey so far</h2>' +
-      '<p class="content-lead">Explore at your own pace, or use a route to jump straight to a portfolio section.</p><div class="record-list">' + questRows + '</div>' +
-      '<div class="empty-note">Controls: WASD or arrow keys to walk · drag to look · press E near a location to discover it · M opens the map.</div>';
+    byId("contentBody").innerHTML = '<p class="content-kicker">PORTFOLIO SECTIONS · ' + String(discovered.size).padStart(2, "0") + ' / 06 VIEWED</p><h2 id="contentTitle">Portfolio sections</h2>' +
+      '<p class="content-lead">Choose a section directly, or explore the world to reach it.</p><div class="record-list">' + questRows + '</div>' +
+      '<div class="empty-note">Controls: WASD or arrow keys to walk · drag to look · press E near a section to open it · at Projects, use E to strike the seal.</div>';
     byId("contentDialog").hidden = false;
     focusReturn = document.activeElement;
     byId("contentDialog").querySelector(".close-button").focus();
@@ -222,8 +242,24 @@
   function interact() {
     const near = nearestLocation();
     if (!near) return;
+    if (slashSequence) return;
     dismissWelcome();
+    if (near.location.id === "projects" && !questUnlocked) {
+      unlockQuest();
+      return;
+    }
     openContent(near.location.id);
+  }
+
+  function unlockQuest() {
+    if (!player || slashSequence) return;
+    if (questUnlocked) { openContent("projects"); return; }
+    const target = locationById.projects;
+    const dx = target.position[0] - player.position.x;
+    const dz = target.position[1] - player.position.z;
+    player.rotation.y = Math.atan2(dx, dz);
+    slashSequence = { startedAt: performance.now(), duration: reducedMotion ? 420 : 920, barrierHit: false, opened: false };
+    showToast("PROJECTS ACCESS SEALED · STRIKE TO UNLOCK");
   }
 
   function travelTo(id) {
@@ -240,6 +276,7 @@
       fromZ: player.position.z,
       toX: x + Math.sin(angle || .8) * offset,
       toZ: z + Math.cos(angle || .8) * offset,
+      faceYaw: Math.atan2(x - (x + Math.sin(angle || .8) * offset), z - (z + Math.cos(angle || .8) * offset)),
       startedAt: performance.now(),
       duration: reducedMotion ? 180 : 880 + Math.min(950, Math.hypot(player.position.x - x, player.position.z - z) * 12)
     };
@@ -250,6 +287,11 @@
   function visit(id) {
     closeDialog("mapDialog");
     closeDialog("contentDialog");
+    if (id === "projects" && !questUnlocked && player) {
+      travelTo(id);
+      showToast("PROJECTS SEALED · PRESS E TO OPEN");
+      return;
+    }
     travelTo(id);
     openContent(id);
   }
@@ -261,6 +303,7 @@
     if (action === "map") openMap();
     else if (action === "quests") openQuests();
     else if (action === "inventory") openSkills();
+    else if (action === "projects-direct") openContent("projects");
     else if (action === "close") {
       const overlay = button.closest(".overlay");
       if (overlay) closeDialog(overlay.id);
@@ -429,7 +472,12 @@
     const leafGeometry = new THREE.ConeGeometry(.67, 1.55, 6, 1);
     const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, count);
     const leaves = new THREE.InstancedMesh(leafGeometry, material("#ffffff", .91), count);
-    const leafColors = ["#4c7157", "#618067", "#6c7460"].map((color) => new THREE.Color(color));
+    const foliage = {
+      home: ["#4c7157", "#618067", "#6c7460"], origin: ["#536e5a", "#78906b", "#8b9477"],
+      career: ["#506b62", "#678375", "#81876b"], projects: ["#477469", "#648778", "#87936d"],
+      skills: ["#566d51", "#7d9063", "#8a936c"], contact: ["#507571", "#70907c", "#8a9c82"]
+    }[location.id];
+    const leafColors = foliage.map((color) => new THREE.Color(color));
     const dummy = new THREE.Object3D();
     let state = seed + 81;
     const random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
@@ -532,6 +580,13 @@
         const shard = addMesh(new THREE.OctahedronGeometry(.65 + (i % 2) * .26, 1), shardMaterial, Math.cos(angle) * 2.0, 1.55 + (i % 3) * .3, Math.sin(angle) * 2.0, group);
         shard.scale.y = 1.8;
         shard.rotation.set(.25 * i, angle, .18 * i);
+      }
+      if (!questUnlocked) {
+        const sealMaterial = new THREE.MeshBasicMaterial({ color: "#efcfe3", transparent: true, opacity: .2, wireframe: true, side: THREE.DoubleSide, depthWrite: false });
+        questBarrierMesh = addMesh(new THREE.IcosahedronGeometry(1.8, 1), sealMaterial, 0, 2.15, 0, group);
+        questBarrierMesh.scale.y = 1.22;
+        const sealOrbit = addMesh(new THREE.TorusGeometry(2.0, .045, 6, 36), glow, 0, 2.15, 0, group);
+        sealOrbit.rotation.x = Math.PI / 2;
       }
       addMesh(new THREE.SphereGeometry(.38, 16, 12), material("#dfc999", .23, { metalness: .42 }), 0, 2.1, 0, group);
     } else if (location.id === "skills") {
@@ -668,24 +723,84 @@
 
   function addPlayer() {
     player = new THREE.Group();
-    const coat = material("#754d5d", .68, { emissive: "#2b1820", emissiveIntensity: .15 });
-    const trim = material("#d9c79d", .54, { metalness: .12 });
-    const skin = material("#d9b79c", .83);
-    const boots = material("#3d4841", .83);
-    addMesh(new THREE.CapsuleGeometry(.31, .67, 4, 8), coat, 0, 1.0, 0, player);
-    addMesh(new THREE.SphereGeometry(.28, 12, 9), skin, 0, 1.76, 0, player);
-    addMesh(new THREE.ConeGeometry(.39, .22, 6), trim, 0, 2.02, 0, player);
-    const cape = addMesh(new THREE.ConeGeometry(.48, .9, 5), material("#9b6070", .78), 0, .72, -.22, player);
-    cape.rotation.x = -.15;
+    const armor = material("#783b55", .58, { metalness: .14, emissive: "#26121d", emissiveIntensity: .12 });
+    const lacquer = material("#402b38", .45, { metalness: .26 });
+    const silk = material("#ad6377", .82);
+    const gold = material("#d8bc83", .42, { metalness: .38 });
+    const skin = material("#d8b79f", .83);
+    const hair = material("#29222c", .48);
+    const boots = material("#383841", .68);
+    const steel = material("#d8e2e1", .22, { metalness: .86 });
+
+    const hakama = addMesh(new THREE.ConeGeometry(.5, .82, 8, 1), armor, 0, .66, -.015, player);
+    hakama.scale.set(1, 1, .88);
+    addMesh(new THREE.CapsuleGeometry(.26, .48, 4, 8), silk, 0, 1.19, 0, player);
+    addMesh(new THREE.TorusGeometry(.32, .07, 7, 24), gold, 0, 1.02, 0, player).rotation.x = Math.PI / 2;
+    addMesh(new THREE.TorusGeometry(.34, .035, 6, 24), armor, 0, 1.12, 0, player).rotation.x = Math.PI / 2;
+    addMesh(new THREE.DodecahedronGeometry(.28, 0), lacquer, 0, 1.32, .19, player).scale.set(1.14, 1.05, .38);
+    addMesh(new THREE.BoxGeometry(.075, .32, .035), gold, 0, 1.31, .3, player);
+    addMesh(new THREE.CylinderGeometry(.09, .1, .16, 8), skin, 0, 1.55, 0, player);
+    addMesh(new THREE.SphereGeometry(.235, 14, 10), skin, 0, 1.82, .015, player);
+
+    const hairCap = addMesh(new THREE.SphereGeometry(.255, 14, 10), hair, 0, 1.96, -.035, player);
+    hairCap.scale.set(1.05, .64, 1.08);
+    addMesh(new THREE.SphereGeometry(.145, 10, 8), hair, 0, 2.12, -.17, player);
+    const ponytail = addMesh(new THREE.CapsuleGeometry(.095, .38, 4, 7), hair, 0, 1.76, -.25, player);
+    ponytail.rotation.x = -.24;
     for (const side of [-1, 1]) {
-      const leg = addMesh(new THREE.CylinderGeometry(.11, .12, .55, 6), boots, side * .16, .34, .02, player);
-      leg.rotation.z = side * -.07;
-      addMesh(new THREE.SphereGeometry(.12, 8, 6), trim, side * .41, .9, .04, player);
+      const lock = addMesh(new THREE.CapsuleGeometry(.06, .24, 3, 6), hair, side * .19, 1.79, .015, player);
+      lock.rotation.z = side * .2;
+      const shoulder = addMesh(new THREE.SphereGeometry(.2, 10, 8), lacquer, side * .34, 1.48, .015, player);
+      shoulder.scale.set(1.35, .64, 1.12);
+      const sleeve = addMesh(new THREE.CapsuleGeometry(.105, .35, 4, 6), silk, side * .43, 1.17, .035, player);
+      sleeve.rotation.z = side * -.37;
+      addMesh(new THREE.SphereGeometry(.095, 8, 6), skin, side * .55, .87, .15, player);
+      const guard = addMesh(new THREE.BoxGeometry(.24, .1, .27), armor, side * .34, 1.61, .02, player);
+      guard.rotation.z = side * -.14;
+      addMesh(new THREE.BoxGeometry(.2, .045, .27), gold, side * .34, 1.57, .03, player);
     }
-    const lantern = addMesh(new THREE.OctahedronGeometry(.13, 1), new THREE.MeshStandardMaterial({ color: "#b3dee2", emissive: "#6fc8cf", emissiveIntensity: 1.6 }), .49, .68, .12, player);
-    const lamp = new THREE.PointLight("#a7e3e4", .65, 4, 2);
-    lamp.position.copy(lantern.position);
-    player.add(lamp);
+    addMesh(new THREE.TorusGeometry(.235, .028, 6, 24), silk, 0, 1.9, .015, player).rotation.x = Math.PI / 2;
+
+    for (const side of [-1, 1]) {
+      const leg = addMesh(new THREE.CapsuleGeometry(.105, .42, 3, 6), boots, side * .16, .3, .015, player);
+      leg.rotation.z = side * -.045;
+      addMesh(new THREE.BoxGeometry(.24, .15, .35), lacquer, side * .16, .1, .11, player);
+      addMesh(new THREE.BoxGeometry(.13, .23, .045), gold, side * .16, .34, .13, player);
+    }
+
+    const scabbard = new THREE.Group();
+    scabbard.position.set(-.31, .72, -.07);
+    scabbard.rotation.z = .31;
+    player.add(scabbard);
+    addMesh(new THREE.CapsuleGeometry(.052, .68, 4, 7), lacquer, 0, 0, 0, scabbard);
+    addMesh(new THREE.ConeGeometry(.055, .15, 7), gold, 0, -.4, 0, scabbard);
+    addMesh(new THREE.TorusGeometry(.059, .018, 5, 12), gold, 0, .28, 0, scabbard).rotation.x = Math.PI / 2;
+
+    samuraiSword = new THREE.Group();
+    samuraiSword.position.set(.55, .83, .2);
+    samuraiSword.rotation.z = -.62;
+    player.add(samuraiSword);
+    addMesh(new THREE.CylinderGeometry(.043, .05, .3, 7), lacquer, 0, .1, 0, samuraiSword);
+    for (let wrap = 0; wrap < 3; wrap++) {
+      addMesh(new THREE.TorusGeometry(.047, .012, 5, 12), gold, 0, .04 + wrap * .07, 0, samuraiSword).rotation.x = Math.PI / 2;
+    }
+    addMesh(new THREE.SphereGeometry(.055, 8, 6), gold, 0, -.07, 0, samuraiSword);
+    addMesh(new THREE.BoxGeometry(.25, .055, .1), gold, 0, .27, 0, samuraiSword);
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-.065, .3);
+    bladeShape.lineTo(-.12, .42);
+    bladeShape.lineTo(-.055, 1.08);
+    bladeShape.quadraticCurveTo(-.025, 1.2, .07, 1.31);
+    bladeShape.quadraticCurveTo(.045, 1.17, .045, 1.05);
+    bladeShape.lineTo(.075, .42);
+    bladeShape.lineTo(.055, .3);
+    bladeShape.closePath();
+    const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: .035, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: .009, bevelThickness: .008 });
+    addMesh(bladeGeometry, steel, 0, 0, -.018, samuraiSword);
+    const bladeLight = new THREE.PointLight("#cae7e5", .35, 2, 2);
+    bladeLight.position.set(0, .95, .08);
+    samuraiSword.add(bladeLight);
+
     player.position.set(0, heightOnIsland(locationById.home, 0, 5.3), 5.3);
     scene.add(player);
   }
@@ -713,6 +828,24 @@
     return .65;
   }
 
+  function createSlashEffect() {
+    if (!player) return;
+    slashEffect = new THREE.Group();
+    slashEffect.position.set(.04, 1.08, .72);
+    const arcMaterial = new THREE.MeshBasicMaterial({ color: "#f6d4e5", transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false });
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(.82, .045, 7, 36, Math.PI * 1.25), arcMaterial);
+    arc.rotation.z = -.45;
+    slashEffect.add(arc);
+    const glintMaterial = new THREE.MeshBasicMaterial({ color: "#d8fbf4", transparent: true, opacity: .86, depthWrite: false });
+    for (let i = 0; i < 3; i++) {
+      const glint = new THREE.Mesh(new THREE.OctahedronGeometry(.075 + i * .018, 0), glintMaterial);
+      glint.position.set((i - 1) * .47, .12 + (i % 2) * .22, .01);
+      slashEffect.add(glint);
+    }
+    player.add(slashEffect);
+    slashEffectStarted = performance.now();
+  }
+
   function updatePlayer(delta, elapsed) {
     if (!player) return;
     if (travel) {
@@ -721,7 +854,54 @@
       player.position.x = travel.fromX + (travel.toX - travel.fromX) * eased;
       player.position.z = travel.fromZ + (travel.toZ - travel.fromZ) * eased;
       player.position.y = groundHeight(player.position.x, player.position.z) + Math.sin(amount * Math.PI) * .85;
-      if (amount >= 1) travel = null;
+      if (amount >= 1) {
+        player.rotation.y = travel.faceYaw;
+        travel = null;
+      }
+      return;
+    }
+    if (slashEffect) {
+      const effectProgress = Math.min(1, (performance.now() - slashEffectStarted) / 480);
+      const scale = 1 + effectProgress * .7;
+      slashEffect.scale.set(scale, scale, scale);
+      slashEffect.children.forEach((child) => { child.material.opacity = .92 * (1 - effectProgress); });
+      if (effectProgress >= 1) {
+        player.remove(slashEffect);
+        slashEffect = null;
+      }
+    }
+    if (slashSequence) {
+      const progress = Math.min(1, (performance.now() - slashSequence.startedAt) / slashSequence.duration);
+      if (samuraiSword) {
+        if (progress < .28) samuraiSword.rotation.z = -.62 + progress / .28 * 1.82;
+        else if (progress < .72) samuraiSword.rotation.z = 1.2 - (progress - .28) / .44 * 2.85;
+        else samuraiSword.rotation.z = -1.65 + (progress - .72) / .28;
+        samuraiSword.rotation.x = Math.sin(progress * Math.PI) * .14;
+      }
+      player.rotation.x = -Math.sin(progress * Math.PI) * .075;
+      if (progress >= .3 && !slashSequence.barrierHit) {
+        createSlashEffect();
+        slashSequence.barrierHit = true;
+      }
+      if (questBarrierMesh && progress >= .42) {
+        const fracture = Math.min(1, (progress - .42) / .34);
+        questBarrierMesh.scale.setScalar(1 + fracture * .75);
+        questBarrierMesh.material.opacity = .3 * (1 - fracture);
+        questBarrierMesh.rotation.y += delta * 7;
+      }
+      if (progress >= 1) {
+        if (questBarrierMesh) {
+          questBarrierMesh.parent.remove(questBarrierMesh);
+          questBarrierMesh = null;
+        }
+        questUnlocked = true;
+        try { localStorage.setItem("devashree-quest-seal-open", "true"); } catch (_) { /* Keep this session playable without storage. */ }
+        player.rotation.x = 0;
+        slashSequence = null;
+        markDiscovered("projects");
+        showToast("PROJECTS UNLOCKED · ACCESS GRANTED");
+        setTimeout(() => openContent("projects"), 320);
+      }
       return;
     }
     if (!started || !byId("contentDialog").hidden || !byId("mapDialog").hidden) return;
@@ -775,12 +955,15 @@
   function updateInterface() {
     const near = started ? nearestLocation() : { location: locationById.home, distance: 0 };
     currentNearby = near ? near.location : null;
-    const label = near ? near.location.title.toUpperCase() : "THE OPEN SKY";
+    const label = near ? near.location.title.toUpperCase() : "SELECT A SECTION";
     byId("locationName").textContent = label;
     const prompt = byId("interactionPrompt");
-    if (started && near && byId("contentDialog").hidden && byId("mapDialog").hidden) {
+    if (started && near && !slashSequence && byId("contentDialog").hidden && byId("mapDialog").hidden) {
+      const sealedQuest = near.location.id === "projects" && !questUnlocked;
       prompt.hidden = false;
       byId("promptName").textContent = near.location.label.toUpperCase();
+      byId("promptVerb").textContent = sealedQuest ? "UNLOCK PROJECTS" : "OPEN SECTION";
+      byId("interactionButton").textContent = sealedQuest ? "Strike" : "Open";
     } else prompt.hidden = true;
   }
 
@@ -918,6 +1101,10 @@
         marker.children[0].rotation.z = Math.sin(elapsed * 1.3 + index) * .1;
         marker.children[1].rotation.y += delta * .45;
       });
+      if (questBarrierMesh && !slashSequence) {
+        questBarrierMesh.rotation.y += delta * .18;
+        questBarrierMesh.material.opacity = .17 + Math.sin(elapsed * 1.8) * .035;
+      }
     }
     updatePlayer(delta, elapsed);
     loadNearbyLandmarks();

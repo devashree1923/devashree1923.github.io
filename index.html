@@ -21,38 +21,39 @@
       <header class="topbar">
         <a class="wordmark" href="#home" aria-label="Devashree Pravakar home">
           <span class="wordmark-seal">D</span>
-          <span>DEVASHREE <small>FIELD NOTES · 01</small></span>
+          <span>DEVASHREE <small>SOFTWARE ENGINEERING</small></span>
         </a>
         <nav class="primary-nav" aria-label="World navigation">
           <button class="nav-button" data-action="map"><span>⌖</span> World map</button>
           <button class="nav-button" data-action="quests"><span>✧</span> Quests</button>
           <button class="nav-button" data-action="inventory"><span>◇</span> Inventory</button>
-          <a class="nav-button resume-link" href="./Devashree_Pravakar_Resume.pdf" target="_blank" rel="noopener"><span>↗</span> Resume</a>
+          <button class="nav-button" data-action="projects-direct"><span>⚔</span> Projects</button>
+          <a class="nav-button resume-link" href="https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk" target="_blank" rel="noopener"><span>↗</span> Resume</a>
         </nav>
         <button class="skip-link" data-action="map">Skip exploration <span>↗</span></button>
       </header>
 
       <section class="player-hud" aria-label="Exploration status">
-        <div class="player-badge"><span class="status-orb"></span><span>DEVASHREE <small>EXPLORER</small></span></div>
+        <div class="player-badge"><span class="status-orb"></span><span>DEVASHREE <small>SOFTWARE ENGINEER</small></span></div>
         <div class="progress-wrap">
-          <div class="progress-copy"><span>WORLD DISCOVERED</span><strong id="progressText">01 <i>/ 06</i></strong></div>
+          <div class="progress-copy"><span>SECTIONS VISITED</span><strong id="progressText">01 <i>/ 06</i></strong></div>
           <div class="progress-track"><span id="progressFill"></span></div>
         </div>
       </section>
 
       <div class="world-caption" aria-live="polite">
-        <span class="caption-line"></span><span id="locationName">THE HIGH GARDEN</span>
+        <span class="caption-line"></span><span id="locationName">HOME</span>
       </div>
 
       <aside class="quest-peek" aria-label="Current quest">
         <span class="quest-icon">✧</span>
-        <div><small>MAIN QUEST</small><strong id="questStatus">Find your way through</strong></div>
+        <div><small>PORTFOLIO ROUTE</small><strong id="questStatus">Choose a section to explore</strong></div>
         <button data-action="quests" aria-label="View quests">↗</button>
       </aside>
 
       <div id="interactionPrompt" class="interaction-prompt" hidden>
-        <span class="keycap">E</span><span>DISCOVER <b id="promptName"></b></span>
-        <button data-action="interact">Open</button>
+        <span class="keycap">E</span><span><span id="promptVerb">EXPLORE</span> <b id="promptName"></b></span>
+        <button data-action="interact" id="interactionButton">Open</button>
       </div>
 
       <div id="loading" class="loading-card" aria-live="polite">
@@ -63,17 +64,17 @@
 
       <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
         <div class="welcome-card">
-          <p class="eyebrow"><span></span> A portfolio in six places</p>
+          <p class="eyebrow"><span></span> Software engineering portfolio</p>
           <h1 id="welcomeTitle">DEVASHREE</h1>
           <p class="role-line">Software Engineer <span>·</span> Builder of reliable systems</p>
           <p class="welcome-copy">Building scalable systems, solving complex problems, and creating meaningful technology.</p>
           <div class="welcome-actions">
             <button class="button button-primary" id="startButton">Start exploring <span>↗</span></button>
-            <a class="button button-quiet" href="./Devashree_Pravakar_Resume.pdf" target="_blank" rel="noopener">View resume <span>↗</span></a>
+            <a class="button button-quiet" href="https://drive.google.com/file/d/1ZPSFYxtaQYiOB0BtDjKsDhEWxCPErY12/view?usp=drivesdk" target="_blank" rel="noopener">View resume <span>↗</span></a>
           </div>
           <div class="welcome-foot"><span>WASD / ARROWS TO WALK</span><i></i><span>DRAG TO LOOK</span><i></i><span>E TO DISCOVER</span></div>
         </div>
-        <div class="welcome-coordinate"><span>WORLD 01</span><span>THE HIGH GARDEN</span><span>FIELD JOURNAL · 01</span></div>
+        <div class="welcome-coordinate"><span>WORLD 01</span><span>HOME</span><span>PORTFOLIO · 01</span></div>
       </section>
 
       <div class="look-hint" id="lookHint"><span class="mouse-icon"><i></i></span> DRAG TO LOOK AROUND</div>
@@ -92,15 +93,15 @@
         <div><button data-move="left" aria-label="Move left">←</button><button data-move="back" aria-label="Move back">↓</button><button data-move="right" aria-label="Move right">→</button></div>
       </div>
 
-      <footer class="world-footer"><span>AN OPEN WORLD PORTFOLIO</span><span class="footer-dot"></span><span>BUILT TO BE EXPLORED</span><span class="footer-version">© DEVASHREE PRAVAKAR</span></footer>
+      <footer class="world-footer"><span>SOFTWARE ENGINEERING PORTFOLIO</span><span class="footer-dot"></span><span>EXPERIENCE · PROJECTS · SKILLS</span><span class="footer-version">© DEVASHREE PRAVAKAR</span></footer>
     </main>
 
     <div id="mapDialog" class="overlay" hidden>
       <section class="panel map-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
         <button class="close-button" data-action="close" aria-label="Close world map">×</button>
-        <p class="eyebrow">CHART YOUR COURSE</p>
-        <h2 id="mapTitle">World map</h2>
-        <p class="panel-intro">Choose any island to travel there directly.</p>
+        <p class="eyebrow">PORTFOLIO MAP</p>
+        <h2 id="mapTitle">Sections</h2>
+        <p class="panel-intro">Choose a section to travel there. Use Projects in the top navigation to open project details directly.</p>
         <div class="map-canvas" role="group" aria-label="Choose one of the six connected portfolio islands">
           <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M50 50 L50 13 L85 28 L85 69 L50 88 L15 69 Z" />
@@ -108,7 +109,7 @@
           </svg>
           <div id="mapNodes" class="map-pins"></div>
         </div>
-        <div class="map-legend"><span><i class="legend-open"></i> Awaiting discovery</span><span><i class="legend-found"></i> Discovered</span></div>
+        <div class="map-legend"><span><i class="legend-open"></i> Available</span><span><i class="legend-found"></i> Viewed</span></div>
       </section>
     </div>
 
