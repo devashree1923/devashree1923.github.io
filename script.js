@@ -163,7 +163,7 @@
         '<button class="simple-world-link" data-action="game-view">Explore 3D world</button>' +
       '</div></header>' +
       '<div class="simple-content">' +
-        '<section class="simple-hero" id="simple-about"><div class="simple-hero-copy"><p class="simple-eyebrow">SOFTWARE ENGINEER · PORTFOLIO</p>' +
+        '<section class="simple-hero" id="simple-about"><div class="simple-hero-copy"><p class="simple-eyebrow">SOFTWARE ENGINEER</p>' +
           '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
           '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a></div></div>' +
           '<figure class="simple-hero-art"><canvas id="simpleSamuraiCanvas" role="img" aria-label="Three-dimensional model of the female samurai from the portfolio world"></canvas><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
