@@ -69,7 +69,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--aqua); outline-
 .welcome-card { max-width: 560px; padding: 36px 39px 29px; border-left: 1px solid rgba(234,242,215,.55); background: linear-gradient(90deg, rgba(15,25,24,.86), rgba(15,25,24,.55)); box-shadow: 24px 20px 90px rgba(8,15,14,.13); pointer-events: auto; animation: arrive 1s cubic-bezier(.2,.75,.2,1) both; }
 .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--aqua); font-size: 9px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
 .eyebrow > span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 14px var(--rose); }
-.welcome h1 { margin: 19px 0 7px; color: var(--ink); font: 600 clamp(48px, 7vw, 86px)/.98 var(--serif); letter-spacing: .07em; }
+.welcome h1 { margin: 19px 0 7px; color: var(--ink); font: 600 clamp(44px, 5.8vw, 68px)/.98 var(--serif); letter-spacing: .07em; }
 .role-line { margin: 0; color: var(--sage); font: 500 16px var(--serif); letter-spacing: .025em; }
 .role-line span { padding: 0 5px; color: var(--rose); }
 .welcome-copy { max-width: 405px; margin: 21px 0 26px; color: #ccd2c9; font-size: 13px; line-height: 1.8; }
@@ -192,7 +192,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--aqua); outline-
   .quest-peek { bottom: 72px; left: 16px; min-width: 215px; padding: 9px 11px; }
   .welcome { align-items: center; padding: 80px 18px 110px; background: linear-gradient(90deg,rgba(11,19,19,.65),rgba(11,19,19,.34)), linear-gradient(0deg,rgba(11,19,19,.28),transparent); }
   .welcome-card { width: 100%; padding: 27px 22px 22px; background: rgba(15,25,24,.82); }
-  .welcome h1 { font-size: clamp(48px,14vw,74px); }
+  .welcome h1 { font-size: clamp(42px,12vw,60px); }
   .role-line { font-size: 14px; }
   .welcome-copy { max-width: 330px; font-size: 12px; }
   .welcome-foot { gap: 7px; font-size: 6px; }
