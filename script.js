@@ -205,7 +205,7 @@
   }
 
   function profileTitle() {
-    return DATA.profile.name + " | Portfolio";
+    return DATA.profile.name;
   }
 
   function showGameWorld() {
