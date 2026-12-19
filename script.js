@@ -14,12 +14,6 @@
   let renderer;
   let scene;
   let camera;
-  let heroRenderer;
-  let heroScene;
-  let heroCamera;
-  let heroPlayer;
-  let heroResizeObserver;
-  let heroInitializing = false;
   let player;
   let samuraiSword;
   let slashSequence = null;
@@ -129,64 +123,155 @@
   }
 
   function simpleExperienceMarkup() {
-    return DATA.experience.map((record) =>
-      '<article class="simple-card"><p class="simple-meta">' + escapeHtml(record.role) + ' · ' + escapeHtml(record.timeline) + '</p>' +
-      '<h3>' + escapeHtml(record.company) + '</h3><p>' + escapeHtml(record.summary) + '</p>' +
-      '<ul>' + record.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' + tagRow(record.technologies) + '</article>'
+    return DATA.experience.map((record, index) =>
+      '<article class="timeline-entry' + (index === 0 ? ' timeline-entry-featured' : '') + '" data-reveal>' +
+        '<div class="timeline-marker" aria-hidden="true"><span></span></div>' +
+        '<div class="timeline-card"><div class="timeline-heading"><p class="timeline-role">' + escapeHtml(record.role) + '</p>' +
+          '<p class="timeline-date">' + escapeHtml(record.timeline) + '</p></div>' +
+          '<h3>' + escapeHtml(record.company) + '</h3><p class="timeline-summary">' + escapeHtml(record.summary) + '</p>' +
+          '<ul class="detail-list">' + record.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' +
+          '<div class="skill-tags" aria-label="Technologies used">' + record.technologies.map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div>' +
+        '</div>' +
+      '</article>'
     ).join("");
   }
 
+  function simpleProjectCard(project, index) {
+    const links = [
+      project.github ? '<a href="' + escapeHtml(project.github) + '" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&rarr;</span></a>' : "",
+      project.demo ? '<a href="' + escapeHtml(project.demo) + '" target="_blank" rel="noopener">Live demo <span aria-hidden="true">&rarr;</span></a>' : ""
+    ].filter(Boolean).join("");
+    return '<article class="project-feature' + (index === 0 ? ' project-feature-primary' : '') + '" data-reveal>' +
+      '<p class="project-category">' + escapeHtml(project.category) + '</p>' +
+      '<h3>' + escapeHtml(project.title) + '</h3>' +
+      '<p class="project-summary">' + escapeHtml(project.description || "") + '</p>' +
+      (project.problem ? '<div class="project-detail"><h4>Problem</h4><p>' + escapeHtml(project.problem) + '</p></div>' : "") +
+      (project.contributions && project.contributions.length ? '<div class="project-detail"><h4>Engineering approach</h4><ul class="detail-list">' +
+        project.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul></div>' : "") +
+      '<div class="skill-tags" aria-label="Technologies used">' + (project.technologies || []).map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div>' +
+      (links ? '<div class="project-links">' + links + '</div>' : "") +
+    '</article>';
+  }
+
   function simpleProjectsMarkup() {
-    return DATA.projects.map((project) => {
-      const links = [
-        project.github ? '<a href="' + escapeHtml(project.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "",
-        project.demo ? '<a href="' + escapeHtml(project.demo) + '" target="_blank" rel="noopener">Live demo ↗</a>' : ""
-      ].filter(Boolean).join("");
-      return '<article class="simple-card"><p class="simple-meta">' + escapeHtml(project.category) + '</p>' +
-        '<h3>' + escapeHtml(project.title) + '</h3><p>' + escapeHtml(project.description || "Project summary coming soon.") + '</p>' +
-        (project.problem ? '<p><strong>Focus:</strong> ' + escapeHtml(project.problem) + '</p>' : "") +
-        (project.contributions && project.contributions.length ? '<ul>' + project.contributions.map((item) => '<li>' + escapeHtml(item) + '</li>').join("") + '</ul>' : "") +
-        tagRow(project.technologies) + (links ? '<div class="simple-card-links">' + links + '</div>' : "") + '</article>';
-    }).join("");
+    const featured = DATA.projects.slice(0, 3).map(simpleProjectCard).join("");
+    const additional = DATA.projects.slice(3);
+    return '<div class="project-grid">' + featured + '</div>' +
+      (additional.length ? '<details class="additional-work" data-reveal><summary>Additional project <span aria-hidden="true">+</span></summary>' +
+        '<div class="additional-projects">' + additional.map((project, index) => simpleProjectCard(project, index + 3)).join("") + '</div></details>' : "");
   }
 
   function renderSimplePortfolio() {
     const profile = DATA.profile;
     const education = DATA.education;
+    const metrics = [
+      { value: "60%", label: "fewer deployment failures", source: "BNY · CI/CD quality gates" },
+      { value: "30%", label: "shorter release cycles", source: "BNY · delivery improvements" }
+    ];
     byId("simplePortfolio").innerHTML =
       '<header class="simple-header"><div class="simple-header-inner">' +
-        '<a class="simple-brand" href="#simple-about">' + escapeHtml(profile.name) + '<small>' + escapeHtml(profile.role) + '</small></a>' +
-        '<nav class="simple-nav" aria-label="Portfolio sections">' +
-          '<a href="#simple-about">About</a><a href="#simple-experience">Experience</a><a href="#simple-education">Education</a><a href="#simple-projects">Projects</a>' +
-          '<a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
+        '<a class="simple-brand" href="#simple-home"><span>' + escapeHtml(profile.name) + '</span><small>Software Development Engineer</small></a>' +
+        '<nav class="simple-nav" aria-label="Page sections">' +
+          '<a href="#simple-home" aria-current="location">Home</a><a href="#simple-about">About</a><a href="#simple-experience">Experience</a>' +
+          '<a href="#simple-projects">Projects</a><a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
         '</nav>' +
-        '<button class="simple-world-link" data-action="game-view">Explore 3D world</button>' +
+        '<button class="simple-world-link" data-action="game-view">3D experience</button>' +
       '</div></header>' +
-      '<div class="simple-content">' +
-        '<section class="simple-hero" id="simple-about"><div class="simple-hero-copy"><p class="simple-eyebrow">SOFTWARE ENGINEER</p>' +
-          '<h1>' + escapeHtml(profile.name) + '</h1><p class="simple-lead">' + escapeHtml(profile.statement) + '</p>' +
-          '<div class="simple-hero-links"><a href="mailto:' + escapeHtml(profile.email) + '">Contact me</a></div></div>' +
-          '<figure class="simple-hero-art"><canvas id="simpleSamuraiCanvas" role="img" aria-label="Three-dimensional model of the female samurai from the portfolio world"></canvas><img src="samurai-hero.svg" alt="A female samurai in dark green armor, holding a katana" loading="eager"></figure></section>' +
-        '<section class="simple-section" id="simple-experience"><p class="simple-eyebrow">CAREER</p><h2>Experience</h2>' +
-          '<div class="simple-card-grid">' + simpleExperienceMarkup() + '</div></section>' +
-        '<section class="simple-section" id="simple-education"><p class="simple-eyebrow">BACKGROUND</p><h2>About & education</h2>' +
-          '<div class="simple-education-card"><div><span>Education</span><h3>' + escapeHtml(education.degree) + '</h3>' +
-            '<p>' + escapeHtml(education.institution) + ' · ' + escapeHtml(education.cgpa) + '</p></div>' +
-            '<div><span>Focus</span><h3>' + escapeHtml(education.focus) + '</h3><p>' + education.interests.map(escapeHtml).join(' · ') + '</p></div></div></section>' +
-        '<section class="simple-section" id="simple-projects"><p class="simple-eyebrow">SELECTED WORK</p><h2>Projects</h2>' +
-          '<div class="simple-card-grid">' + simpleProjectsMarkup() + '</div></section>' +
-        '<section class="simple-section" id="simple-skills"><p class="simple-eyebrow">TOOLKIT</p><h2>Skills & achievements</h2>' +
-          '<div class="simple-skill-grid">' + DATA.skills.map((group) => '<article class="simple-skill-card"><h3>' + escapeHtml(group.category) + '</h3>' +
-            '<p>' + group.items.map(escapeHtml).join(' · ') + '</p></article>').join("") + '</div>' +
-          '<div class="simple-achievements">' + DATA.achievements.map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div></section>' +
-        '<section class="simple-section simple-contact" id="simple-contact"><p class="simple-eyebrow">GET IN TOUCH</p><h2>Let’s connect.</h2>' +
-          '<p>' + escapeHtml(profile.email) + '</p><div class="simple-contact-links">' +
-            '<a href="mailto:' + escapeHtml(profile.email) + '">Email</a>' +
-            '<a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
-            '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub ↗</a></div></section>' +
-        '<footer class="simple-footer">© ' + escapeHtml(profile.name) + ' · Software Engineering Portfolio</footer>' +
+      '<div class="editorial-container">' +
+        '<section class="editorial-hero" id="simple-home" aria-labelledby="simple-name">' +
+          '<div class="hero-copy"><p class="editorial-kicker">Software Development Engineer</p>' +
+            '<h1 id="simple-name">' + escapeHtml(profile.name) + '</h1>' +
+            '<h2>Building systems that scale, perform and endure.</h2>' +
+            '<p class="hero-intro">Software Development Engineer at BNY, with experience building high-throughput backend systems and engineering solutions across BNY, BrowserStack, Boeing India and Samsung R&amp;D.</p>' +
+            '<div class="hero-actions"><a class="action-primary" href="#simple-experience">View experience <span aria-hidden="true">&darr;</span></a>' +
+              '<a class="action-secondary" href="#simple-projects">Selected projects <span aria-hidden="true">&rarr;</span></a>' +
+            '</div>' +
+          '</div>' +
+          '<aside class="hero-impact" aria-label="Selected engineering impact">' +
+            '<p class="impact-label">Selected impact <span>BNY</span></p>' +
+            metrics.map((metric) => '<div class="impact-metric"><strong>' + escapeHtml(metric.value) + '</strong><div><span>' + escapeHtml(metric.label) + '</span><small>' + escapeHtml(metric.source) + '</small></div></div>').join("") +
+          '</aside>' +
+        '</section>' +
+        '<section class="editorial-section about-section" id="simple-about" aria-labelledby="about-title" data-reveal>' +
+          '<div class="section-heading"><p class="section-index">01 / PROFILE</p><h2 id="about-title">About</h2></div>' +
+          '<div class="about-layout"><div><p class="about-copy">I build backend services and dependable workflows, with experience in high-throughput APIs, asynchronous processing, large-file ingestion, SQL optimization and CI/CD quality. Earlier work spans BrowserStack services, a Boeing India training application and Samsung R&amp;D real-time messaging.</p>' +
+            '<p class="education-line"><span>Education</span>' + escapeHtml(education.degree) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.institution) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.cgpa) + '</p>' +
+            '<p class="focus-line"><span>Focus</span>' + escapeHtml(education.focus) + ' <i aria-hidden="true">&middot;</i> ' + education.interests.map(escapeHtml).join(' <i aria-hidden="true">&middot;</i> ') + '</p>' +
+          '</div><div class="profile-metrics">' +
+            '<div><strong>1.5M+</strong><span>daily Selenium and Appium executions supported at BrowserStack</span></div>' +
+            '<div><strong>800+</strong><span>coding problems solved</span></div>' +
+            '<div><strong>9.41</strong><span>CGPA at VIT Chennai</span></div>' +
+          '</div></div>' +
+        '</section>' +
+        '<section class="editorial-section experience-section" id="simple-experience" aria-labelledby="experience-title">' +
+          '<div class="section-heading"><p class="section-index">02 / CAREER</p><h2 id="experience-title">Experience</h2><p class="section-deck">Engineering work across financial systems, browser infrastructure, aviation training and real-time applications.</p></div>' +
+          '<div class="timeline">' + simpleExperienceMarkup() + '</div>' +
+        '</section>' +
+        '<section class="editorial-section projects-section" id="simple-projects" aria-labelledby="projects-title">' +
+          '<div class="section-heading"><p class="section-index">03 / SELECTED WORK</p><h2 id="projects-title">Projects</h2><p class="section-deck">Research and product work grounded in specific problems, methods and reported results.</p></div>' +
+          simpleProjectsMarkup() +
+        '</section>' +
+        '<section class="editorial-section skills-section" id="simple-skills" aria-labelledby="skills-title">' +
+          '<div class="section-heading"><p class="section-index">04 / ENGINEERING TOOLKIT</p><h2 id="skills-title">Technical skills</h2></div>' +
+          '<div class="domain-grid">' + DATA.skills.map((group) => '<article class="domain-card" data-reveal><h3>' + escapeHtml(group.category) + '</h3>' +
+            '<div class="domain-items">' + group.items.map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div></article>').join("") +
+          '</div>' +
+          '<div class="achievement-list" aria-label="Additional highlights">' + DATA.achievements.filter((item) => !item.startsWith("800+") && !item.includes("9.41")).map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div>' +
+        '</section>' +
+        '<section class="editorial-section contact-section" id="simple-contact" aria-labelledby="contact-title">' +
+          '<div class="section-heading"><p class="section-index">05 / CONTACT</p><h2 id="contact-title">Let&rsquo;s talk.</h2></div>' +
+          '<div class="contact-layout"><p>For engineering opportunities, collaboration or a conversation about backend systems, get in touch.</p>' +
+            '<a class="contact-email" href="mailto:' + escapeHtml(profile.email) + '">' + escapeHtml(profile.email) + ' <span aria-hidden="true">&rarr;</span></a>' +
+            '<div class="contact-socials"><a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">&nearr;</span></a>' +
+              '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a></div>' +
+          '</div>' +
+        '</section>' +
+        '<footer class="editorial-footer"><span>&copy; ' + escapeHtml(profile.name) + '</span><a href="#simple-home">Back to top &uarr;</a></footer>' +
       '</div>';
     byId("simplePortfolio").dataset.rendered = "true";
+  }
+
+  function wireSimplePortfolio() {
+    const navLinks = Array.from(byId("simplePortfolio").querySelectorAll(".simple-nav a"));
+    const sections = navLinks.map((link) => byId(link.hash.slice(1))).filter(Boolean);
+    const revealItems = Array.from(byId("simplePortfolio").querySelectorAll("[data-reveal]"));
+    const canObserve = typeof IntersectionObserver === "function";
+    if (reducedMotion || !canObserve) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+    } else {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: .12, rootMargin: "0px 0px -36px 0px" });
+      revealItems.forEach((item) => revealObserver.observe(item));
+    }
+
+    const markCurrentSection = (section) => {
+      navLinks.forEach((link) => {
+        const isCurrent = link.hash === "#" + section.id;
+        if (isCurrent) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    if (canObserve) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        const active = entries.filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (active) markCurrentSection(active.target);
+      }, { threshold: 0, rootMargin: "-25% 0px -65% 0px" });
+      sections.forEach((section) => sectionObserver.observe(section));
+    } else {
+      const updateCurrentSection = () => {
+        const pivot = window.innerHeight * .34;
+        const active = sections.reduce((current, section) => section.getBoundingClientRect().top <= pivot ? section : current, sections[0]);
+        if (active) markCurrentSection(active);
+      };
+      window.addEventListener("scroll", updateCurrentSection, { passive: true });
+      updateCurrentSection();
+    }
   }
 
   function showSimplePortfolio() {
@@ -194,13 +279,15 @@
     if (byId("simplePortfolio").dataset.rendered !== "true") renderSimplePortfolio();
     byId("worldExperience").hidden = true;
     byId("simplePortfolio").hidden = false;
+    if (byId("simplePortfolio").dataset.wired !== "true") {
+      wireSimplePortfolio();
+      byId("simplePortfolio").dataset.wired = "true";
+    }
     document.documentElement.classList.add("simple-page");
     document.body.classList.add("simple-page");
     document.title = profileTitle();
     history.replaceState(null, "", window.location.pathname + "?view=simple");
     if (renderer) renderer.setAnimationLoop(null);
-    initializeSamuraiPreview();
-    if (heroRenderer && !document.hidden) heroRenderer.setAnimationLoop(renderSamuraiPreview);
     window.scrollTo(0, 0);
   }
 
@@ -216,7 +303,6 @@
     document.body.classList.remove("simple-page");
     document.title = originalPageTitle;
     history.replaceState(null, "", window.location.pathname);
-    if (heroRenderer) heroRenderer.setAnimationLoop(null);
     window.scrollTo(0, 0);
     if (gameInitialized && renderer) {
       clock.getDelta();
@@ -1242,110 +1328,6 @@
     renderer.setSize(width, height, false);
   }
 
-  function resizeSamuraiPreview() {
-    if (!heroRenderer || !heroCamera) return;
-    const bounds = heroRenderer.domElement.getBoundingClientRect();
-    if (bounds.width < 1 || bounds.height < 1) return;
-    heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5));
-    heroRenderer.setSize(bounds.width, bounds.height, false);
-    const halfHeight = 1.42;
-    const halfWidth = halfHeight * bounds.width / bounds.height;
-    heroCamera.left = -halfWidth;
-    heroCamera.right = halfWidth;
-    heroCamera.top = halfHeight;
-    heroCamera.bottom = -halfHeight;
-    heroCamera.updateProjectionMatrix();
-  }
-
-  function renderSamuraiPreview(time) {
-    if (!heroRenderer || !heroScene || !heroCamera || document.hidden || !simpleMode) return;
-    if (heroPlayer && !reducedMotion) {
-      const seconds = time * .001;
-      heroPlayer.rotation.y = Math.sin(seconds * .32) * .055;
-      heroPlayer.position.y = Math.sin(seconds * 1.1) * .012;
-    }
-    heroRenderer.render(heroScene, heroCamera);
-  }
-
-  async function initializeSamuraiPreview() {
-    const canvas = byId("simpleSamuraiCanvas");
-    if (!canvas || !simpleMode || heroRenderer || heroInitializing) return;
-    heroInitializing = true;
-    let previewRenderer;
-    try {
-      if (!THREE) THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
-      if (!simpleMode) return;
-
-      const previewScene = new THREE.Scene();
-      const previousScene = scene;
-      const previousPlayer = player;
-      const previousSword = samuraiSword;
-      let previewPlayer;
-      scene = previewScene;
-      player = null;
-      samuraiSword = null;
-      try {
-        addPlayer();
-        previewPlayer = player;
-      } finally {
-        scene = previousScene;
-        player = previousPlayer;
-        samuraiSword = previousSword;
-      }
-
-      previewPlayer.position.set(0, 0, 0);
-      previewPlayer.rotation.y = -.08;
-      previewScene.add(new THREE.HemisphereLight("#e9eee1", "#26382d", 2.15));
-      const keyLight = new THREE.DirectionalLight("#fff0d5", 3.2);
-      keyLight.position.set(-3.5, 5, 5);
-      previewScene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight("#a9c98f", 1.7);
-      rimLight.position.set(3.5, 3.2, -3);
-      previewScene.add(rimLight);
-      const footShadow = new THREE.Mesh(
-        new THREE.CircleGeometry(.7, 40),
-        new THREE.MeshBasicMaterial({ color: "#0b140e", transparent: true, opacity: .32, depthWrite: false })
-      );
-      footShadow.rotation.x = -Math.PI / 2;
-      footShadow.scale.y = .58;
-      footShadow.position.y = -.018;
-      previewScene.add(footShadow);
-
-      const previewCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 30);
-      previewCamera.position.set(2, 2.05, 7.2);
-      previewCamera.lookAt(0, 1.15, 0);
-      previewRenderer = new THREE.WebGLRenderer({ canvas, antialias: !compact, alpha: true, powerPreference: "low-power" });
-      previewRenderer.outputColorSpace = THREE.SRGBColorSpace;
-      previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-      previewRenderer.toneMappingExposure = 1.08;
-      previewRenderer.setClearColor(0x000000, 0);
-
-      heroScene = previewScene;
-      heroCamera = previewCamera;
-      heroPlayer = previewPlayer;
-      heroRenderer = previewRenderer;
-      resizeSamuraiPreview();
-      if (typeof ResizeObserver === "function") {
-        heroResizeObserver = new ResizeObserver(resizeSamuraiPreview);
-        heroResizeObserver.observe(canvas.parentElement);
-      } else {
-        window.addEventListener("resize", resizeSamuraiPreview);
-      }
-      canvas.parentElement.classList.add("is-3d-ready");
-      if (!document.hidden) heroRenderer.setAnimationLoop(renderSamuraiPreview);
-    } catch (error) {
-      if (previewRenderer) previewRenderer.dispose();
-      heroRenderer = null;
-      heroScene = null;
-      heroCamera = null;
-      heroPlayer = null;
-      if (canvas.parentElement) canvas.parentElement.classList.remove("is-3d-ready");
-      console.warn("The samurai preview could not start; showing its illustrated fallback.", error);
-    } finally {
-      heroInitializing = false;
-    }
-  }
-
   function buildFallback(error) {
     console.warn("The 3D world could not start; showing the accessible portfolio index.", error);
     byId("loading").classList.add("is-ready");
@@ -1361,10 +1343,7 @@
     try {
       setLoading(8, "Preparing the mountain valley…");
       THREE = await import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
-      if (simpleMode) {
-        initializeSamuraiPreview();
-        return;
-      }
+      if (simpleMode) return;
       if (!window.WebGLRenderingContext) throw new Error("WebGL is not available in this browser.");
       renderer = new THREE.WebGLRenderer({ canvas: byId("world"), antialias: !compact, alpha: false, powerPreference: "high-performance" });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1443,10 +1422,6 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (heroRenderer) {
-      if (document.hidden || !simpleMode) heroRenderer.setAnimationLoop(null);
-      else heroRenderer.setAnimationLoop(renderSamuraiPreview);
-    }
     if (!renderer) return;
     if (document.hidden || simpleMode) renderer.setAnimationLoop(null);
     else { clock.getDelta(); renderer.setAnimationLoop(render); }
