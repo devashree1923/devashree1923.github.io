@@ -198,6 +198,17 @@
             '<h2>Building systems that scale, perform and endure.</h2>' +
             '<div class="hero-actions"><a class="action-primary" href="#simple-experience">View experience <span aria-hidden="true">&darr;</span></a>' +
               '<a class="action-secondary" href="#simple-projects">Selected projects <span aria-hidden="true">&rarr;</span></a>' +
+              '<div class="home-social-links" aria-label="Professional profiles">' +
+                '<a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.2V18H3.3V8.2h3.2ZM4.9 3.5A1.9 1.9 0 1 1 4.9 7a1.9 1.9 0 0 1 0-3.5ZM20.7 12.4V18h-3.2v-5.2c0-1.3-.5-2.2-1.7-2.2-.9 0-1.5.6-1.7 1.2-.1.2-.1.5-.1.8V18H10.8V8.2H14v1.3c.4-.7 1.2-1.6 2.9-1.6 2.1 0 3.8 1.4 3.8 4.5Z"/></svg>' +
+                '</a>' +
+                '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 0-2.9 17.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .8.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5.1 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.2 9.2 0 0 0 12 2.8Z"/></svg>' +
+                '</a>' +
+                '<a href="' + escapeHtml(profile.scholar) + '" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.8 9.1 12 15.2l8.3-5v7.2h2V8.9L12 3Zm-5.2 9.2v4.1c2.9 2.4 7.5 2.4 10.4 0v-4.1L12 15.7l-5.2-3.5Z"/></svg>' +
+                '</a>' +
+              '</div>' +
             '</div>' +
             '<div class="home-about" aria-labelledby="home-about-title"><p class="editorial-kicker" id="home-about-title">About</p>' +
               '<p class="about-copy">Hi, I&rsquo;m Devashree, a Software Engineer who genuinely enjoys the messy, invisible parts of how software works.</p>' +
@@ -212,7 +223,7 @@
             '<p>' + escapeHtml(education.institution) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.cgpa) + '</p></div></div>' +
         '</section>' +
         '<section class="editorial-section experience-section" id="simple-experience" aria-labelledby="experience-title">' +
-          '<div class="section-heading"><p class="section-index">02 / CAREER</p><h2 id="experience-title">Experience</h2><p class="section-deck">Engineering work across financial systems, browser infrastructure, aviation training and real-time applications.</p></div>' +
+          '<div class="section-heading"><p class="section-index">02 / CAREER</p><h2 id="experience-title">Experience</h2></div>' +
           '<div class="timeline">' + simpleExperienceMarkup() + '</div>' +
         '</section>' +
         '<section class="editorial-section projects-section" id="simple-projects" aria-labelledby="projects-title">' +
@@ -236,7 +247,8 @@
           '<div class="contact-layout"><p>For engineering opportunities, collaboration or a conversation about backend systems, get in touch.</p>' +
             '<a class="contact-email" href="mailto:' + escapeHtml(profile.email) + '">' + escapeHtml(profile.email) + ' <span aria-hidden="true">&rarr;</span></a>' +
             '<div class="contact-socials"><a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">&nearr;</span></a>' +
-              '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a></div>' +
+              '<a href="' + escapeHtml(profile.github) + '" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>' +
+              '<a href="' + escapeHtml(profile.scholar) + '" target="_blank" rel="noopener">Google Scholar <span aria-hidden="true">&nearr;</span></a></div>' +
           '</div>' +
         '</section>' +
         '<footer class="editorial-footer"><span>&copy; ' + escapeHtml(profile.name) + '</span><a href="#simple-home">Back to top &uarr;</a></footer>' +

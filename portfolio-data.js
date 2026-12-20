@@ -6,7 +6,8 @@ window.PORTFOLIO_DATA = {
     statement: "Building scalable systems, solving complex problems, and creating meaningful technology.",
     email: "devashree.pravakar05@gmail.com",
     linkedin: "https://www.linkedin.com/in/devashree-pravakar/",
-    github: "https://github.com/devashree1923"
+    github: "https://github.com/devashree1923",
+    scholar: "https://scholar.google.com/scholar?q=%22Devashree+Pravakar%22"
   },
   locations: [
     { id: "home", number: "01", title: "Home", label: "Home", glyph: "✳", position: [0, 0], radius: 8.2, color: "#718d70" },
@@ -18,9 +19,9 @@ window.PORTFOLIO_DATA = {
     { id: "research", number: "07", title: "Research", label: "Research", glyph: "R", position: [-22, -14], radius: 7.8, color: "#91a482" }
   ],
   education: {
-    degree: "B.Tech Computer Science and Engineering",
+    degree: "B.Tech Computer Science and Engineering with Specialization in AI & ML",
     focus: "Artificial Intelligence & Machine Learning",
-    institution: "VIT Chennai",
+    institution: "Vellore Institute of Technology (VIT), Chennai",
     cgpa: "9.41 CGPA",
     interests: ["Algorithms", "Backend engineering", "Distributed systems", "AI & machine learning"]
   },
@@ -31,12 +32,14 @@ window.PORTFOLIO_DATA = {
       timeline: "Jul 2024 – Present",
       summary: "Building backend systems and dependable workflows for financial technology.",
       contributions: [
-        "Build high-throughput APIs for financial transaction workflows.",
-        "Develop asynchronous message queue workflows and large-file ingestion and batch processing.",
-        "Optimize SQL and support AWS S3 workflows, with Splunk dashboards and alerts for observability.",
-        "Improve CI/CD quality gates, reducing deployment failures by 60% and release cycles by 30%."
+        "Built automated workflows and anomaly detection pipelines on Eliza (internal multi-modal agentic AI platform) to streamline incident triage and operational response, reducing manual effort in identifying and routing production issues.",
+        "Designed and developed high-throughput APIs for financial transactions with asynchronous message queue processing, ensuring reliability, idempotency, and data integrity under heavy load.",
+        "Engineered large-file ingestion and data-loading pipelines using streaming/chunked processing and batch writes, preventing memory spikes and speeding up high-volume data loads.",
+        "Hardened GitLab CI/CD pipelines and App Engine deployments with automated quality gates, cutting deployment failures by 60% and accelerating release cycles by 30%.",
+        "Tuned complex SQL queries and database schemas (indexing, query rewrites, batching) for low-latency reads and writes under heavy concurrent load.",
+        "Built Splunk dashboards and real-time alerts (SPL) to monitor API health, queue depth, latency, and error rates while analyzing transaction volumes, failure rates, and rejection patterns, enabling faster fault detection, incident response, and reconciliation issue spotting."
       ],
-      technologies: ["Message queues", "SQL", "AWS S3", "Splunk", "GitLab CI/CD"]
+      technologies: ["Eliza", "Agentic AI", "High-throughput APIs", "Message queues", "Streaming", "SQL", "App Engine", "Splunk", "GitLab CI/CD"]
     },
     {
       company: "BrowserStack",
@@ -79,7 +82,7 @@ window.PORTFOLIO_DATA = {
         "Selected up to N key frames with Gaussian Mixture Model clustering, using the Davies-Bouldin Index to identify a suitable cluster count.",
         "In summarization experiments without the cleaning stages, achieved F1-measures of 54.9% on SumMe and 52.7% on TVSum."
       ],
-      github: "",
+      github: "https://devashree1923.github.io/Surgical-Video-Editing/",
       demo: ""
     },
     {
@@ -115,7 +118,7 @@ window.PORTFOLIO_DATA = {
   ],
   research: [
     {
-      type: "Conference proceedings paper",
+      type: "Conference paper",
       title: "Fuzzy Logic Based Product Comparison for Different E-Commerce Websites",
       authors: ["Devashree Pravakar", "Vrinda Anil Thaker", "Rewa Abhyankar", "Praveen Joe I R"],
       publication: "E-Business Technologies Conference Proceedings, Vol. 3, No. 1",
