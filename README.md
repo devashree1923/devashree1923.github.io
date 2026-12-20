@@ -22,7 +22,7 @@ Then open <http://localhost:8000>. The site can also be hosted on GitHub Pages.
 - **Sections / Skills:** open portfolio content without exploring
 - **Projects navigation:** open project details directly, without using the sword interaction
 
-On touch screens, use the on-screen movement pad and the map. Choose **Skip exploration** or **View the simple portfolio** for a regular scrollable page. The direct URL is `/Devashree_Pravakar/?view=simple`. This view also opens automatically if WebGL or the Three.js CDN is unavailable.
+On touch screens, use the on-screen movement pad and the map. The simple editorial portfolio is the default at `/Devashree_Pravakar/`. Choose **3D experience** to open the interactive world, or use `/Devashree_Pravakar/?view=3d` directly. The simple view opens automatically if WebGL or the Three.js CDN is unavailable.
 
 ## Update portfolio content
 

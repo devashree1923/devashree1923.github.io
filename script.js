@@ -299,7 +299,7 @@
     document.documentElement.classList.add("simple-page");
     document.body.classList.add("simple-page");
     document.title = profileTitle();
-    history.replaceState(null, "", window.location.pathname + "?view=simple");
+    history.replaceState(null, "", window.location.pathname);
     if (renderer) renderer.setAnimationLoop(null);
     window.scrollTo(0, 0);
   }
@@ -315,7 +315,7 @@
     document.documentElement.classList.remove("simple-page");
     document.body.classList.remove("simple-page");
     document.title = originalPageTitle;
-    history.replaceState(null, "", window.location.pathname);
+    history.replaceState(null, "", window.location.pathname + "?view=3d");
     window.scrollTo(0, 0);
     if (gameInitialized && renderer) {
       clock.getDelta();
@@ -1446,6 +1446,6 @@
   });
 
   updateProgress();
-  if (new URLSearchParams(window.location.search).get("view") === "simple") showSimplePortfolio();
-  else initialize();
+  if (new URLSearchParams(window.location.search).get("view") === "3d") initialize();
+  else showSimplePortfolio();
 })();
