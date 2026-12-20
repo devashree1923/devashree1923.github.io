@@ -59,7 +59,7 @@
 
   function updateProgress() {
     const count = discovered.size;
-    byId("progressText").innerHTML = String(count).padStart(2, "0") + " <i>/ 06</i>";
+    byId("progressText").innerHTML = String(count).padStart(2, "0") + " <i>/ " + String(locations.length).padStart(2, "0") + "</i>";
     byId("progressFill").style.width = (count / locations.length * 100) + "%";
     const remaining = locations.find((location) => !discovered.has(location.id));
     byId("questStatus").textContent = remaining ? "Next: " + remaining.label : "All sections viewed";
@@ -122,6 +122,17 @@
     }).join("");
   }
 
+  function worldResearchMarkup() {
+    const papers = DATA.research.filter((paper) => paper.showIn3D);
+    if (!papers.length) return "";
+    return papers.map((paper) =>
+      '<article class="project-card research-world-card"><span class="record-meta">' + escapeHtml(paper.type) + '</span>' +
+        '<h3>' + escapeHtml(paper.title) + '</h3><p>' + escapeHtml(paper.summary) + '</p>' +
+        '<div class="contact-links"><a href="' + escapeHtml(paper.url) + '" target="_blank" rel="noopener">' + escapeHtml(paper.linkLabel) + ' &nearr;</a></div>' +
+      '</article>'
+    ).join("");
+  }
+
   function simpleExperienceMarkup() {
     return DATA.experience.map((record, index) =>
       '<article class="timeline-entry' + (index === 0 ? ' timeline-entry-featured' : '') + '" data-reveal>' +
@@ -136,12 +147,12 @@
     ).join("");
   }
 
-  function simpleProjectCard(project, index) {
+  function simpleProjectCard(project) {
     const links = [
       project.github ? '<a href="' + escapeHtml(project.github) + '" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&rarr;</span></a>' : "",
       project.demo ? '<a href="' + escapeHtml(project.demo) + '" target="_blank" rel="noopener">Live demo <span aria-hidden="true">&rarr;</span></a>' : ""
     ].filter(Boolean).join("");
-    return '<article class="project-feature' + (index === 0 ? ' project-feature-primary' : '') + '" data-reveal>' +
+    return '<article class="project-feature" data-reveal>' +
       '<p class="project-category">' + escapeHtml(project.category) + '</p>' +
       '<h3>' + escapeHtml(project.title) + '</h3>' +
       '<p class="project-summary">' + escapeHtml(project.description || "") + '</p>' +
@@ -154,26 +165,29 @@
   }
 
   function simpleProjectsMarkup() {
-    const featured = DATA.projects.slice(0, 3).map(simpleProjectCard).join("");
-    const additional = DATA.projects.slice(3);
-    return '<div class="project-grid">' + featured + '</div>' +
-      (additional.length ? '<details class="additional-work" data-reveal><summary>Additional project <span aria-hidden="true">+</span></summary>' +
-        '<div class="additional-projects">' + additional.map((project, index) => simpleProjectCard(project, index + 3)).join("") + '</div></details>' : "");
+    return '<div class="project-grid">' + DATA.projects.map(simpleProjectCard).join("") + '</div>';
+  }
+
+  function simpleResearchMarkup() {
+    return '<div class="research-grid">' + DATA.research.map((paper) =>
+      '<article class="research-card" data-reveal>' +
+        '<p class="research-type">' + escapeHtml(paper.type) + '</p>' +
+        '<h3>' + escapeHtml(paper.title) + '</h3>' +
+        '<p class="research-summary">' + escapeHtml(paper.summary) + '</p>' +
+        '<a class="research-link" href="' + escapeHtml(paper.url) + '" target="_blank" rel="noopener">' + escapeHtml(paper.linkLabel) + ' <span aria-hidden="true">&nearr;</span></a>' +
+      '</article>'
+    ).join("") + '</div>';
   }
 
   function renderSimplePortfolio() {
     const profile = DATA.profile;
     const education = DATA.education;
-    const metrics = [
-      { value: "60%", label: "fewer deployment failures", source: "BNY · CI/CD quality gates" },
-      { value: "30%", label: "shorter release cycles", source: "BNY · delivery improvements" }
-    ];
     byId("simplePortfolio").innerHTML =
       '<header class="simple-header"><div class="simple-header-inner">' +
         '<a class="simple-brand" href="#simple-home"><span>' + escapeHtml(profile.name) + '</span><small>Software Development Engineer</small></a>' +
         '<nav class="simple-nav" aria-label="Page sections">' +
-          '<a href="#simple-home" aria-current="location">Home</a><a href="#simple-about">About</a><a href="#simple-experience">Experience</a>' +
-          '<a href="#simple-projects">Projects</a><a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
+          '<a href="#simple-home" aria-current="location">Home</a><a href="#simple-education">Education</a><a href="#simple-experience">Experience</a>' +
+          '<a href="#simple-projects">Projects</a><a href="#simple-research">Research</a><a href="#simple-skills">Skills</a><a href="#simple-contact">Contact</a>' +
         '</nav>' +
         '<button class="simple-world-link" data-action="game-view">3D experience</button>' +
       '</div></header>' +
@@ -182,44 +196,43 @@
           '<div class="hero-copy"><p class="editorial-kicker">Software Development Engineer</p>' +
             '<h1 id="simple-name">' + escapeHtml(profile.name) + '</h1>' +
             '<h2>Building systems that scale, perform and endure.</h2>' +
-            '<p class="hero-intro">Software Development Engineer at BNY, with experience building high-throughput backend systems and engineering solutions across BNY, BrowserStack, Boeing India and Samsung R&amp;D.</p>' +
             '<div class="hero-actions"><a class="action-primary" href="#simple-experience">View experience <span aria-hidden="true">&darr;</span></a>' +
               '<a class="action-secondary" href="#simple-projects">Selected projects <span aria-hidden="true">&rarr;</span></a>' +
             '</div>' +
+            '<div class="home-about" aria-labelledby="home-about-title"><p class="editorial-kicker" id="home-about-title">About</p>' +
+              '<p class="about-copy">Hi, I&rsquo;m Devashree, a Software Engineer who genuinely enjoys the messy, invisible parts of how software works.</p>' +
+              '<p class="about-copy">I&rsquo;m drawn to problems that sit at the intersection of backend systems, real-time interactions, and practical AI. Whether I&rsquo;m keeping a high-traffic service from buckling under pressure, tinkering with how people connect live over the web, or pulling apart a tricky system design, I like building things that actually feel effortless to use.</p>' +
+              '<p class="about-copy">When I&rsquo;m not coding, I&rsquo;m probably recharging with a good playlist, sneaking in a badminton game, or traveling absurdly far for a really good waffle.</p>' +
+            '</div>' +
           '</div>' +
-          '<aside class="hero-impact" aria-label="Selected engineering impact">' +
-            '<p class="impact-label">Selected impact <span>BNY</span></p>' +
-            metrics.map((metric) => '<div class="impact-metric"><strong>' + escapeHtml(metric.value) + '</strong><div><span>' + escapeHtml(metric.label) + '</span><small>' + escapeHtml(metric.source) + '</small></div></div>').join("") +
-          '</aside>' +
         '</section>' +
-        '<section class="editorial-section about-section" id="simple-about" aria-labelledby="about-title" data-reveal>' +
-          '<div class="section-heading"><p class="section-index">01 / PROFILE</p><h2 id="about-title">About</h2></div>' +
-          '<div class="about-layout"><div><p class="about-copy">I build backend services and dependable workflows, with experience in high-throughput APIs, asynchronous processing, large-file ingestion, SQL optimization and CI/CD quality. Earlier work spans BrowserStack services, a Boeing India training application and Samsung R&amp;D real-time messaging.</p>' +
-            '<p class="education-line"><span>Education</span>' + escapeHtml(education.degree) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.institution) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.cgpa) + '</p>' +
-            '<p class="focus-line"><span>Focus</span>' + escapeHtml(education.focus) + ' <i aria-hidden="true">&middot;</i> ' + education.interests.map(escapeHtml).join(' <i aria-hidden="true">&middot;</i> ') + '</p>' +
-          '</div><div class="profile-metrics">' +
-            '<div><strong>1.5M+</strong><span>daily Selenium and Appium executions supported at BrowserStack</span></div>' +
-            '<div><strong>800+</strong><span>coding problems solved</span></div>' +
-            '<div><strong>9.41</strong><span>CGPA at VIT Chennai</span></div>' +
-          '</div></div>' +
+        '<section class="editorial-section education-section" id="simple-education" aria-labelledby="education-title" data-reveal>' +
+          '<div class="section-heading"><p class="section-index">01 / EDUCATION</p><h2 id="education-title">Education</h2></div>' +
+          '<div class="education-line"><span>Qualification</span><div class="education-detail"><strong>' + escapeHtml(education.degree) + '</strong>' +
+            '<p>' + escapeHtml(education.institution) + ' <i aria-hidden="true">&middot;</i> ' + escapeHtml(education.cgpa) + '</p></div></div>' +
         '</section>' +
         '<section class="editorial-section experience-section" id="simple-experience" aria-labelledby="experience-title">' +
           '<div class="section-heading"><p class="section-index">02 / CAREER</p><h2 id="experience-title">Experience</h2><p class="section-deck">Engineering work across financial systems, browser infrastructure, aviation training and real-time applications.</p></div>' +
           '<div class="timeline">' + simpleExperienceMarkup() + '</div>' +
         '</section>' +
         '<section class="editorial-section projects-section" id="simple-projects" aria-labelledby="projects-title">' +
-          '<div class="section-heading"><p class="section-index">03 / SELECTED WORK</p><h2 id="projects-title">Projects</h2><p class="section-deck">Research and product work grounded in specific problems, methods and reported results.</p></div>' +
+          '<div class="section-heading"><p class="section-index">03 / SELECTED WORK</p><h2 id="projects-title">Projects</h2><p class="section-deck">Software projects grounded in specific problems, methods and reported results.</p></div>' +
           simpleProjectsMarkup() +
         '</section>' +
+        '<section class="editorial-section research-section" id="simple-research" aria-labelledby="research-title">' +
+          '<div class="section-heading"><p class="section-index">04 / PUBLICATIONS</p><h2 id="research-title">Research</h2></div>' +
+          simpleResearchMarkup() +
+          '<a class="scholar-search" href="https://scholar.google.com/scholar?q=%22Devashree+Pravakar%22" target="_blank" rel="noopener">Search Google Scholar for Devashree Pravakar <span aria-hidden="true">&nearr;</span></a>' +
+        '</section>' +
         '<section class="editorial-section skills-section" id="simple-skills" aria-labelledby="skills-title">' +
-          '<div class="section-heading"><p class="section-index">04 / ENGINEERING TOOLKIT</p><h2 id="skills-title">Technical skills</h2></div>' +
+          '<div class="section-heading"><p class="section-index">05 / ENGINEERING TOOLKIT</p><h2 id="skills-title">Technical skills</h2></div>' +
           '<div class="domain-grid">' + DATA.skills.map((group) => '<article class="domain-card" data-reveal><h3>' + escapeHtml(group.category) + '</h3>' +
             '<div class="domain-items">' + group.items.map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div></article>').join("") +
           '</div>' +
           '<div class="achievement-list" aria-label="Additional highlights">' + DATA.achievements.filter((item) => !item.startsWith("800+") && !item.includes("9.41")).map((item) => '<span>' + escapeHtml(item) + '</span>').join("") + '</div>' +
         '</section>' +
         '<section class="editorial-section contact-section" id="simple-contact" aria-labelledby="contact-title">' +
-          '<div class="section-heading"><p class="section-index">05 / CONTACT</p><h2 id="contact-title">Let&rsquo;s talk.</h2></div>' +
+          '<div class="section-heading"><p class="section-index">06 / CONTACT</p><h2 id="contact-title">Let&rsquo;s talk.</h2></div>' +
           '<div class="contact-layout"><p>For engineering opportunities, collaboration or a conversation about backend systems, get in touch.</p>' +
             '<a class="contact-email" href="mailto:' + escapeHtml(profile.email) + '">' + escapeHtml(profile.email) + ' <span aria-hidden="true">&rarr;</span></a>' +
             '<div class="contact-socials"><a href="' + escapeHtml(profile.linkedin) + '" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">&nearr;</span></a>' +
@@ -332,8 +345,12 @@
         '<div class="record-list">' + experienceMarkup() + '</div>';
     }
     if (id === "projects") {
-      return '<p class="content-kicker">WORLD 04 · PROJECTS</p><h2 id="contentTitle">Projects</h2>' +
-        '<p class="content-lead">Selected research and software work across surgical video summarization, medical-image classification, e-commerce price comparison, and nutrition management. Links are shown when available.</p><div class="project-list">' + projectMarkup() + '</div>';
+      return '<p class="content-kicker">WORLD 04 &middot; PROJECTS</p><h2 id="contentTitle">Projects</h2>' +
+        '<p class="content-lead">Selected software work across surgical video summarization, medical-image classification, e-commerce product comparison and nutrition management.</p><div class="project-list">' + projectMarkup() + '</div>';
+    }
+    if (id === "research") {
+      return '<p class="content-kicker">WORLD 07 &middot; RESEARCH</p><h2 id="contentTitle">Research</h2>' +
+        '<p class="content-lead">A published study comparing optimization algorithms for cloud task scheduling.</p><div class="project-list">' + worldResearchMarkup() + '</div>';
     }
     if (id === "skills") {
       return '<p class="content-kicker">WORLD 05 · SKILLS & ACHIEVEMENTS</p><h2 id="contentTitle">Skills & Achievements</h2>' +
@@ -384,7 +401,8 @@
       home: "Introduction, current role, and professional focus",
       origin: "Education, CGPA, and areas of interest",
       career: "Experience, technical contributions, and impact",
-      projects: "Research and selected project summaries",
+      projects: "Selected project summaries",
+      research: "Published research paper on cloud task scheduling",
       skills: "Technical skills and achievements",
       contact: "Email and professional profile links"
     };
@@ -399,7 +417,7 @@
         '<h3>' + escapeHtml(location.title) + '</h3><p>' + description + '</p>' +
         '<div class="contact-links"><button data-action="visit" data-id="' + escapeHtml(location.id) + '">' + action + '</button></div></article>';
     }).join("");
-    byId("contentBody").innerHTML = '<p class="content-kicker">PORTFOLIO SECTIONS · ' + String(discovered.size).padStart(2, "0") + ' / 06 VIEWED</p><h2 id="contentTitle">Portfolio sections</h2>' +
+    byId("contentBody").innerHTML = '<p class="content-kicker">PORTFOLIO SECTIONS &middot; ' + String(discovered.size).padStart(2, "0") + ' / ' + String(locations.length).padStart(2, "0") + ' VIEWED</p><h2 id="contentTitle">Portfolio sections</h2>' +
       '<p class="content-lead">Choose a section directly, or explore the world to reach it.</p><div class="record-list">' + questRows + '</div>' +
       '<div class="empty-note">Controls: WASD or arrow keys to walk · drag to look · press E near a section to open it · at Projects, use E to strike the gate.</div>';
     byId("contentDialog").hidden = false;

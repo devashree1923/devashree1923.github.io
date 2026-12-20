@@ -14,7 +14,8 @@ window.PORTFOLIO_DATA = {
     { id: "career", number: "03", title: "Experience", label: "Experience", glyph: "⌑", position: [22, -14], radius: 8.1, color: "#829081" },
     { id: "projects", number: "04", title: "Projects", label: "Projects", glyph: "✧", position: [22, 12], radius: 7.7, color: "#78958e" },
     { id: "skills", number: "05", title: "Skills & Achievements", label: "Skills & achievements", glyph: "◇", position: [0, 24], radius: 8.1, color: "#78876d" },
-    { id: "contact", number: "06", title: "Contact", label: "Contact", glyph: "◎", position: [-22, 12], radius: 7.8, color: "#718d8a" }
+    { id: "contact", number: "06", title: "Contact", label: "Contact", glyph: "◎", position: [-22, 12], radius: 7.8, color: "#718d8a" },
+    { id: "research", number: "07", title: "Research", label: "Research", glyph: "R", position: [-22, -14], radius: 7.8, color: "#91a482" }
   ],
   education: {
     degree: "B.Tech Computer Science and Engineering",
@@ -110,6 +111,39 @@ window.PORTFOLIO_DATA = {
       contributions: ["Implemented calorie tracking and personalized meal-planning workflows.", "Included doctor and health-record workflows."],
       github: "",
       demo: ""
+    }
+  ],
+  research: [
+    {
+      type: "Conference proceedings paper",
+      title: "Fuzzy Logic Based Product Comparison for Different E-Commerce Websites",
+      authors: ["Devashree Pravakar", "Vrinda Anil Thaker", "Rewa Abhyankar", "Praveen Joe I R"],
+      publication: "E-Business Technologies Conference Proceedings, Vol. 3, No. 1",
+      details: "2023 · pp. 106–111",
+      summary: "A cross-store comparison website that brings product listings together and helps shoppers compare offers and reviews, with email alerts for deals.",
+      url: "https://www.ebt.rs/journals/index.php/conf-proc/article/view/146",
+      linkLabel: "View paper"
+    },
+    {
+      type: "Book chapter",
+      title: "Harnessing the Power of Artificial Intelligence and Data Science",
+      authors: ["V. Sakthivel", "Devashree Pravakar", "P. Prakash"],
+      publication: "Advancement of Data Processing Methods for Artificial and Computing Intelligence · River Publishers",
+      details: "2024 · pp. 305–327 · DOI: 10.1201/9781032630212-15",
+      summary: "An overview of artificial intelligence and data science applications across healthcare, finance, e-commerce, education, transportation and agriculture.",
+      url: "https://doi.org/10.1201/9781032630212-15",
+      linkLabel: "View chapter"
+    },
+    {
+      type: "Conference paper · ICOEI 2022",
+      title: "Exploration on Task Scheduling using Optimization Algorithm in Cloud Computing",
+      authors: ["K. Pradeep", "Devashree Pravakar"],
+      publication: "2022 6th International Conference on Trends in Electronics and Informatics (ICOEI)",
+      details: "2022 · pp. 874–877 · DOI: 10.1109/ICOEI53556.2022.9777120",
+      summary: "Compares task-scheduling algorithms for cloud resource use and performance.",
+      url: "https://ieeexplore.ieee.org/abstract/document/9777120",
+      linkLabel: "View IEEE paper",
+      showIn3D: true
     }
   ],
   skills: [
